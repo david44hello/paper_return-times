@@ -1,0 +1,59 @@
+paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Theorem 1.1 (two-system multilinear return times, complete Hölder range, all nilsequences)	241-251		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here. Also uses Birkhoff's pointwise ergodic theorem.
+Theorem 1.2 (iterated multi-stage multilinear return times)	255-271		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here. Also uses Birkhoff's pointwise ergodic theorem.
+Theorem 1.3, display (1.5): s_m and d_m = q + Σ_{r=m}^M J_r − 1_{m=1}; s_{m−1} = d_m for m ≥ 2	68; 205; 283-285; 1415; 1541	ReturnTimesLean.orders_formula	PROVED	
+Order values: (J+K−1, K) at M = 2, q = 0; (1,1), (2,1), (2,2); single-term chains; Figure 3 chain (3,2,3,2)	192; 221-226; 296; 1257-1288; 1374	ReturnTimesLean.orders_examples	PROVED	
+Theorem 1.3(1) (universal characteristic factor Z_{d_m}(T_m))	287		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 1.3(2), identity component at every point: u_n ∏_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1 for all n ∈ ℤ	288-292; 1419-1455	ReturnTimesLean.thm_1_3_2_identity; ReturnTimesLean.thm_1_3_2_phase_chain	PROVED	For every initial rotation and every point at every stage (stronger than almost every); skew shifts on tori and characters as printed; u_n = e(Q(n)) with deg Q ≤ q; each later observable has a nonzero frequency at the top coordinate d_m; later speeds may be chosen after the earlier points. The torus identity (thm_1_3_2_identity) uses a torus for every dimension in (s_m, d_m]; the phase chain uses the active support only. Not part of this row: rational independence, ergodicity, orthogonality to Z_{d_m−1}, and that u_n is a q-step nilsequence.
+Theorem 1.3(2), nested component in the printed order: for every irrational initial rotation and almost every point at each stage, with rotations (1, (β_v)) linearly independent over ℚ, the identity u_n ∏_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1 for all n ∈ ℤ	288-292; 1419-1455	ReturnTimesLean.thm_1_3_2_nested	PROVED	Haar measure on the tori; the same rotations and frequencies give the identity and the rational independence; with skew_product_ergodic every system is ergodic. Not part of this row: orthogonality to Z_{d_m−1} and that u_n is a q-step nilsequence.
+Theorem 1.3(2): orthogonality E(f_{m,j} | Z_{d_m−1}(T_m)) = 0	288; 1424; 1432; 1447		not formalized	Follows from ‖f_{m,j}‖_{U^{d_m}} = 0 (proved, skew_character_uniformity) by display (4.2), a result on Host–Kra factors; not formalized here.
+Corollary 1.4 (Assani–Folks–Moore and Fornal–Krause problems)	300-314		not formalized	Follows from Theorem 1.1, which is not formalized here.
+Lemma 2.1	346		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 2.2	385		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 2.3	412		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 2.4	488		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Definition 3.1 (admissible source orbit)	523		NOT COUNTED	A definition, not a claim.
+Theorem 3.2	536		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Definition 3.3 (heterogeneous auxiliary system)	545		NOT COUNTED	A definition, not a claim.
+Lemma 3.4	570		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Lemma 3.5	605		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 3.6	637		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 4.1	781		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 4.2	832		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 4.3	849		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Proposition 4.4	918		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 4.5	926		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Corollary 4.6	938		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 5.1	956		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Lemma 5.2	980		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Lemma 5.3	1027		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Lemma 5.4	1156		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 5.5	1203		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Lemma 6.1	1223-1242		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 6.2, Part (1)	1378-1418		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Theorem 6.2, Part (2): its identity, rational-independence and ergodicity components (the Theorem 1.3(2) rows)	1378-1380; 1419-1455	ReturnTimesLean.thm_1_3_2_nested; ReturnTimesLean.thm_1_3_2_identity; ReturnTimesLean.skew_product_ergodic	PROVED	Covered components only; orthogonality to Z_{d_m−1} and the nilsequence property of u_n are not formalized here.
+Section 6.1: R_{d,α} is invertible and preserves Haar measure	1420-1422	ReturnTimesLean.skew_shift_haar	PROVED	
+Section 6.1: ergodicity of ∏_v R_{v,β_v} when (1, (β_v)) is linearly independent over ℚ	1424	ReturnTimesLean.skew_product_ergodic	PROVED	For the product of the Haar measures; dimension 0 and empty products included.
+Section 6.1: on a product ∏_v R_{v,β_v} with (1, (β_v)) linearly independent over ℚ, a character whose highest occupied index is r ≥ 1 has ‖χ‖_{U^r} = 0	1424	ReturnTimesLean.skew_character_uniformity	PROVED	Uniformity seminorms as in display (4.1) with c = 1; this covers the observables of the nested construction (highest index d_m).
+Section 6.1: such a character is orthogonal to Z_{r−1}	1424		not formalized	Follows from ‖χ‖_{U^r} = 0 by display (4.2), a result on Host–Kra factors; not formalized here.
+Section 6.1: the last coordinate of R_{d,α}^n x is P_{d,x,α}(n) mod 1 for every n ∈ ℤ	1426-1428	ReturnTimesLean.skew_shift_iterate; ReturnTimesLean.skew_shift_last_coordinate	PROVED	
+Section 6.1: the Vandermonde property	1430	ReturnTimesLean.vandermonde_property	PROVED	
+Section 6.1: stage 1 phase has degree at most s_1; coefficient display	1432-1435	ReturnTimesLean.first_stage_degree; ReturnTimesLean.phase_coefficient	PROVED	
+Section 6.1: stage 1, for almost every x the family (1, (u_r(x))_{r∈E_1}) is linearly independent over ℚ	1436	ReturnTimesLean.stage1_generic_independence	PROVED	Almost every real lift of the point (Lebesgue measure), which gives the printed statement on the torus.
+Display (6.2) and the stage-m cancellation of every degree s < r ≤ d	1438-1447	ReturnTimesLean.vandermonde_prefix; ReturnTimesLean.adaptive_stage_degree	PROVED	
+Section 6.1: (1, (β_v)_v) is linearly independent over ℚ	1447	ReturnTimesLean.rotations_rationally_independent	PROVED	The rational independence used for ergodicity of T_m.
+Section 6.1: stage m, rational independence of 1 and the residual coefficients on E_m persists almost everywhere	1449	ReturnTimesLean.later_stage_generic_independence	PROVED	Almost every real lift of the new points (Lebesgue measure).
+Section 6.1: for q ≥ 1, G = ℝ^q ⋊_A ℤ has G_{j+1} ⊆ (A − I)^j ℝ^q × {0} for j ≥ 1, so its nilpotency step is at most q	1451-1455	ReturnTimesLean.nil_group_step	PROVED	Includes the printed multiplication (v, k)(w, m) = (v + A^k w, k + m).
+Section 6.1: G/(ℤ^q ⋊_A ℤ) ≅ 𝕋^q with left translation acting as R_{q,γ}, so u_n = e(−Q(n)) is a q-step nilsequence	1451-1455		not formalized	Needs nilmanifolds and nilsequences, which Lean's library does not have; not formalized here.
+Section 6.2: grouping equal speeds by Hölder's inequality	1462-1463		not formalized	Part of the proof of Theorems 1.1 and 1.2; not formalized here.
+Section 6.2: non-standard and non-invertible stages	1465-1472		not formalized	Part of the proof of Theorems 1.1 and 1.2; not formalized here.
+Display (6.5): telescoping Hölder bound	1496-1503	ReturnTimesLean.holder_telescope	PROVED	For the normalized counting measure on {0, …, N−1}; the p = ∞ slots carry no remainder.
+Section 6.2: A_N is Cauchy as N → ∞, by letting the truncation threshold R tend to infinity	1503-1508	ReturnTimesLean.truncation_limit	PROVED	The final convergence step, from the convergence of each truncated average and the tail bound.
+Section 6.2: independence of target lengths and speeds	1510-1511		not formalized	Part of the proof of Theorem 1.1; not formalized here.
+Corollary 6.3	1515-1517		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Display (6.7): the centered tail bound	1526-1528	ReturnTimesLean.centered_tail	PROVED	For any sub-σ-algebra in place of Z_d(T_m) and any decomposition f = f^{(R)} + r^{(R)} with f and r^{(R)} integrable and E(f | sub-σ-algebra) = 0.
+Appendix A: Lemma A.1	1556		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Appendix A: Lemma A.2	1582		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Appendix A: Lemma A.3	1590		not formalized	Rests on Host–Kra factors and seminorms, nilsequences and Furstenberg–Zimmer structure theory; not formalized here.
+Section 1 remark: changing the summation range alters a bounded average by O(1/N)	239		not formalized	An elementary remark; not formalized here.
+Section 7: open problems	1537-1549		NOT COUNTED	Discussion; no mathematical claim.

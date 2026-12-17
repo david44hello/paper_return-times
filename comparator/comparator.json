@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "ReturnTimesLean",
+  "definition_names": [],
+  "theorem_names": [
+    "ReturnTimesLean.orders_formula",
+    "ReturnTimesLean.orders_examples",
+    "ReturnTimesLean.vandermonde_property",
+    "ReturnTimesLean.vandermonde_prefix",
+    "ReturnTimesLean.phase_coefficient",
+    "ReturnTimesLean.first_stage_degree",
+    "ReturnTimesLean.adaptive_stage_degree",
+    "ReturnTimesLean.skew_shift_haar",
+    "ReturnTimesLean.skew_shift_iterate",
+    "ReturnTimesLean.skew_shift_last_coordinate",
+    "ReturnTimesLean.thm_1_3_2_phase_chain",
+    "ReturnTimesLean.stage1_generic_independence",
+    "ReturnTimesLean.later_stage_generic_independence",
+    "ReturnTimesLean.rotations_rationally_independent",
+    "ReturnTimesLean.thm_1_3_2_identity",
+    "ReturnTimesLean.skew_product_ergodic",
+    "ReturnTimesLean.skew_character_uniformity",
+    "ReturnTimesLean.thm_1_3_2_nested",
+    "ReturnTimesLean.nil_group_step",
+    "ReturnTimesLean.holder_telescope",
+    "ReturnTimesLean.truncation_limit",
+    "ReturnTimesLean.centered_tail"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

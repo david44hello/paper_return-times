@@ -1,0 +1,1725 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,shapes.geometric,calc}
+\usepackage[hypertexnames=false,colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\raggedbottom
+
+\hypersetup{
+  pdftitle={Bourgain's Return Times Theorem Holds for All Linear Patterns and Finite Chains},
+  pdfauthor={Dave Goel}
+}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\D}{\mathbb{D}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\ee}{\mathrm{e}}
+
+\title[Multilinear and Iterated Return Times]{Bourgain's Return Times Theorem Holds for All Linear Patterns and Finite Chains}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37A30; Secondary 37A05, 37A15, 28D05}
+\keywords{return times theorem, multiple ergodic averages, pointwise convergence, Host--Kra factors, nilsequences, distal extensions}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the general multilinear and iterated universal return times theorem across arbitrary finite chains of probability-preserving systems, arbitrary finite lengths, and arbitrary integer speeds. The result holds throughout the complete H\"older duality range $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, covering $L^1$ endpoints, non-ergodic and non-standard spaces, and convergence against every nilsequence. A single full-measure source set, chosen before any target system, length, speed tuple, or observable is selected, yields almost-everywhere convergence for all targets at once. This unconditionally settles the multiple-recurrence return times question of Assani, Folks, and Moore (2026) without Wiener--Wintner decay assumptions, as well as Problem~6 of Fornal and Krause (2026). For chains of $M \ge 2$ standard invertible systems with pairwise distinct nonzero speeds in each stage and $q$-step nilsequence weights, we also determine the exact optimal universal Host--Kra orders $d_m = q + \sum_{r=m}^M J_r - \mathbf{1}_{\{m=1\}}$ across the full H\"older range. Adaptive triangular toral skew-shifts show that these orders are sharp at every stage. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Lean's library (Mathlib) has no Host--Kra factors, nilsequences or Furstenberg--Zimmer theory, so Theorems 1.1, 1.2 and 1.3(1) and Corollary 1.4 are not formalized. Parts of the sharpness construction in Theorem 1.3(2) were verified in Lean 4 and checked with lake comparator using nanoda 0.4.32: the skew shifts and their iterates, the Vandermonde property, the stage-by-stage cancellation and the identity $u_n \prod_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1$ in the nested order, the almost-everywhere rational independence of the coefficients and rotations, the ergodicity of the systems, the vanishing of the uniformity seminorms of order $d_m$ of the observables, and, for $q \ge 1$, the nilpotency of the group $\mathbb{R}^q \rtimes_A \mathbb{Z}$ behind $u_n$. The passage from these seminorms to orthogonality to $Z_{d_m-1}$ and the nilmanifold realization of $u_n$ are not formalized. Also verified: the orders $d_m$, the bounds (6.5) and (6.7), and the final convergence step of Section 6.2. Lean source: \url{https://github.com/david44hello/paper_return-times/tree/v1/lean}}
+
+\section{Introduction and main results}\label{sec:intro}
+
+Let $(X, \mathcal{B}, \mu, T)$ be a probability-preserving dynamical system. In his foundational work on pointwise ergodic theory, Bourgain~\cite{Bou88,Bou89} proved the Return Times Theorem: given any bounded observable $f \in L^\infty(X, \mu)$, there exists a full-measure set $X' \subset X$ such that for every $x \in X'$, every second probability-preserving system $(Y, \mathcal{C}, \nu, S)$, and every $g \in L^\infty(Y, \nu)$, the weighted ergodic averages
+\[
+\frac{1}{N} \sum_{n=0}^{N-1} f(T^n x)\, g(S^n y)
+\]
+converge as $N \to \infty$ for $\nu$-almost every $y \in Y$. The heart of this theorem lies in the quantifier order. One selects the conull set $X'$ before choosing the second system $(Y, \mathcal{C}, \nu, S)$ and the function $g$. Such universality cannot be deduced from Birkhoff's theorem on the product $X \times Y$.
+
+Later work pushed Bourgain's theorem in two orthogonal directions. Rudolph~\cite{Rud98} and Zorin-Kranich~\cite{ZK13} established iterated return times theorems for chains of $M$ successively chosen systems with one observable per system. On the bilinear side, Zorin-Kranich~\cite{ZK18} proved the double return times theorem ($J = 2$ source terms and $K = 1$ target term). His proof combined Bourgain's bilinear pointwise ergodic theorem with the Bourgain--Furstenberg--Katznelson--Ornstein (BFKO) orthogonality criterion from the appendix of~\cite{Bou89}, in the form developed in~\cite{ZK14}.
+
+\begin{figure}[t!]
+\centering
+\definecolor{priorBlueFill}{RGB}{210,224,242}
+\definecolor{priorBlueStroke}{RGB}{32,76,136}
+\definecolor{openGrayFill}{RGB}{178,182,188}
+\definecolor{openGrayStroke}{RGB}{88,92,98}
+\definecolor{provedGreenFill}{RGB}{224,244,230}
+\definecolor{provedGreenStroke}{RGB}{14,108,54}
+\definecolor{provedDark}{RGB}{10,82,40}
+\definecolor{frontierGray}{RGB}{242,243,245}
+
+\begin{tikzpicture}[font=\footnotesize]
+
+\begin{scope}[shift={(0,6.25)}]
+  \node[anchor=west, font=\scriptsize\bfseries] at (-1.15, 4.65)
+    {(a) Prior literature (Bourgain 1988/89; Rudolph 1998; Zorin-Kranich 2014, 2019; AFM 2026; FK 2026)};
+
+  \def\cw{2.72}
+  \def\ch{1.06}
+
+  \foreach \jj in {1,...,5} {
+    \foreach \kk in {1,...,4} {
+      \pgfmathsetmacro{\xzero}{(\jj-1)*\cw}
+      \pgfmathsetmacro{\yzero}{(\kk-1)*\ch}
+      \filldraw[fill=openGrayFill, draw=openGrayStroke, line width=0.55pt]
+        (\xzero, \yzero) rectangle (\xzero+\cw, \yzero+\ch);
+    }
+  }
+
+  \filldraw[fill=priorBlueFill, draw=priorBlueStroke, line width=1.1pt]
+    (0, 0) rectangle (\cw, \ch);
+  \node[priorBlueStroke, align=center, font=\fontsize{6.2}{7.4}\selectfont\bfseries] at (0.5*\cw, 0.5*\ch)
+    {Bourgain '88/'89\\[-0.5pt]\normalfont\fontsize{6.0}{7.2}\selectfont $(1,1)$; $J_m{=}1$: Rud./ZK};
+
+  \filldraw[fill=priorBlueFill, draw=priorBlueStroke, line width=1.1pt]
+    (\cw, 0) rectangle (2*\cw, \ch);
+  \node[priorBlueStroke, align=center, font=\fontsize{6.2}{7.4}\selectfont\bfseries] at (1.5*\cw, 0.5*\ch)
+    {Zorin-Kranich '19\\[-0.5pt]\normalfont\fontsize{6.0}{7.2}\selectfont Double $(2,1)$};
+
+  \filldraw[fill=openGrayFill!85, draw=black, line width=1.0pt, dashed]
+    (0, \ch) rectangle (\cw, 2*\ch);
+  \node[black, align=center, font=\scriptsize\bfseries] at (0.5*\cw, 1.5*\ch)
+    {? OPEN\\[-1pt]\normalfont\scriptsize FK (2026) Prob.~6};
+
+  \node[black!90, fill=openGrayFill, rounded corners=1.5pt, inner sep=3.2pt,
+        align=center, font=\scriptsize\bfseries] at (3.5*\cw, 0.5*\ch)
+    {? OPEN ($J \ge 3,\; K = 1$)};
+
+  \node[draw=openGrayStroke, fill=white!94!openGrayFill, rounded corners=2pt, inner sep=5pt,
+        align=center, font=\scriptsize] at (3.0*\cw, 2.55*\ch)
+    {\textbf{? OPEN across all $K \ge 2$ and arbitrary $M$-chains}\\[1pt]
+     Assani--Folks--Moore (2026, Eq.~(3)): unconditional case open\\[-1pt]
+     (prior $K \ge 2$ limits required power-type Wiener--Wintner decay)};
+
+  \foreach \jj in {1,...,5} {
+    \pgfmathsetmacro{\xc}{(\jj-0.5)*\cw}
+    \node[below, font=\scriptsize] at (\xc, -0.08) {$J = \jj$};
+  }
+  \foreach \kk in {1,...,4} {
+    \pgfmathsetmacro{\yc}{(\kk-0.5)*\ch}
+    \node[left, font=\scriptsize] at (-0.10, \yc) {$K = \kk$};
+  }
+  \node[rotate=90, anchor=center, font=\scriptsize\bfseries] at (-1.35, 2.0*\ch) {Target length $K$};
+  \draw[black, line width=0.8pt] (0,0) rectangle (5*\cw, 4*\ch);
+\end{scope}
+
+\begin{scope}[shift={(0,0)}]
+  \node[anchor=west, font=\scriptsize\bfseries] at (-1.15, 4.65)
+    {(b) This paper (Theorems~\ref{thm:two-sys}--\ref{thm:hk-orders}, Cor.~\ref{cor:open-probs}): unconditional everywhere with sharp Host--Kra orders};
+
+  \def\cw{2.72}
+  \def\ch{1.06}
+
+  \foreach \jj in {1,...,5} {
+    \foreach \kk in {1,...,4} {
+      \pgfmathsetmacro{\xzero}{(\jj-1)*\cw}
+      \pgfmathsetmacro{\yzero}{(\kk-1)*\ch}
+      \pgfmathtruncatemacro{\done}{\jj+\kk-1}
+      \filldraw[fill=provedGreenFill, draw=provedGreenStroke, line width=0.65pt]
+        (\xzero, \yzero) rectangle (\xzero+\cw, \yzero+\ch);
+      \node[provedDark, align=center, font=\scriptsize] at (\xzero+0.5*\cw, \yzero+0.5*\ch)
+        {\textbf{Unconditional}\\[-1pt]$(d_1,d_2)=(\done,\kk)$};
+    }
+  }
+
+  \draw[priorBlueStroke, line width=1.2pt] (0.06, 0.06) rectangle (\cw-0.06, \ch-0.06);
+  \draw[priorBlueStroke, line width=1.2pt] (\cw+0.06, 0.06) rectangle (2*\cw-0.06, \ch-0.06);
+
+  \filldraw[fill=provedGreenFill, draw=provedDark, line width=1.25pt] (0.05, \ch+0.05) rectangle (\cw-0.05, 2*\ch-0.05);
+  \node[provedDark, align=center, font=\fontsize{6.3}{7.5}\selectfont, inner sep=1pt] at (0.5*\cw, 1.5*\ch)
+    {\textbf{FK Prob.~6 (solved)}\\[-0.5pt]$(d_1,d_2)=(2,2)$};
+
+  \foreach \jj in {1,...,5} {
+    \pgfmathsetmacro{\xc}{(\jj-0.5)*\cw}
+    \node[below, font=\scriptsize] at (\xc, -0.08) {$J = \jj$};
+  }
+  \foreach \kk in {1,...,4} {
+    \pgfmathsetmacro{\yc}{(\kk-0.5)*\ch}
+    \node[left, font=\scriptsize] at (-0.10, \yc) {$K = \kk$};
+  }
+  \node[rotate=90, anchor=center, font=\scriptsize\bfseries] at (-1.35, 2.0*\ch) {Target length $K$};
+  \node[anchor=center, font=\scriptsize\bfseries] at (2.5*\cw, -0.68) {Source length $J$ (arbitrary speeds; full H\"older range $\sum 1/p_j + \sum 1/q_i \le 1$; all $M$-chains)};
+  \draw[black, line width=0.8pt] (0,0) rectangle (5*\cw, 4*\ch);
+
+  \node[draw=openGrayStroke, fill=frontierGray, rounded corners=2pt, inner sep=4pt,
+        anchor=north, font=\scriptsize] at (2.5*\cw, -1.00)
+    {\textbf{Open frontier (\S\ref{sec:discussion}):} break-of-duality exponents $\sum 1/p_{m,j} > 1$, polynomial/nilpotent speeds, and quantitative rates.};
+\end{scope}
+
+\end{tikzpicture}
+
+\caption{Coverage of the universal multilinear return times problem on the $(J, K)$ source-length vs.\ target-length grid (shown for $1 \le J \le 5$, $1 \le K \le 4$; all results hold for arbitrary $J, K \ge 1$ and arbitrary $M$-system chains). \textbf{(a)}~Prior literature established $(1,1)$~\cite{Bou88,Bou89} (with single-term $M$-chains~\cite{Rud98,ZK13}) and $(2,1)$~\cite{ZK18}, leaving $(1,2)$ (Problem~6 of~\cite{FK26}), $K \ge 2$ without decay assumptions (Equation~(3) of~\cite{AFM25}), and $J \ge 3$ open. \textbf{(b)}~Theorems~\ref{thm:two-sys}--\ref{thm:hk-orders} and Corollary~\ref{cor:open-probs} prove unconditional convergence across every $(J, K)$ and every finite chain within the full H\"older duality range $\sum 1/p_{m,j} \le 1$, simultaneously against all nilsequences, with exact optimal and sharp Host--Kra orders $(d_1, d_2) = (J+K-1, K)$ for distinct nonzero speeds at $q=0$ (prior $(1,1)$ and $(2,1)$ borders retained in blue).}
+\label{fig:grid-coverage}
+\end{figure}
+
+Simultaneous multiple recurrence on both the source and target sides remained open. Assani, Folks, and Moore~\cite[pp.~3--4, Equation~(3)]{AFM25} posed the general multiple-recurrence return times problem for arbitrary $J, K \ge 1$. Under power-type higher-order Wiener--Wintner decay hypotheses, they obtained conditional zero-limit results for $K \ge 2$~\cite[Theorem~8.1 and Corollary~8.3]{AFM25}; see also Folks~\cite[Theorem~4.9]{Fol25} for related weighted series. Fornal and Krause~\cite[Problem~6, p.~17]{FK26} singled out the bilinear-target case $J = 1$, $K = 2$ with speeds $(1, -1)$ as a benchmark problem in weighted double recurrence. On December 12, 2026, Guo, Hu, Wan, Xiao, and Zhang~\cite{GHWXZ26} proved pointwise convergence for unweighted one-system linear multiple ergodic averages of arbitrary length and integer speeds, extending the selected-law and square method used for mixing transformations in~\cite[\S\S 3--6]{Ope26}. A direct one-system theorem on a product space $X \times Y$ gives a source conull set that depends on $(Y, \nu, S)$ and hence cannot yield universal return times.
+
+In this paper we resolve the general multilinear and iterated return times problem unconditionally across all finite lengths, integer speeds, and finite chains (Figure~\ref{fig:grid-coverage} and Table~\ref{tab:comparison}). Our results cover four fronts:
+\begin{enumerate}
+\item \textbf{Two-system multilinear return times on the complete H\"older duality range (Theorem~\ref{thm:two-sys}):} Let $J, K \ge 1$, let $(a_1, \dots, a_J)$ and $(b_1, \dots, b_K)$ be arbitrary integer speeds, and let $f_j \in L^{p_j}(\mu)$, $g_i \in L^{q_i}(\nu)$ satisfy $\sum_{j=1}^J 1/p_j + \sum_{i=1}^K 1/q_i \le 1$. This covers $L^1$ endpoints, non-ergodic and non-standard spaces, and non-invertible maps for nonnegative speeds. A single measurable full-measure source set serves every target system at once, with convergence against every nilsequence.
+\item \textbf{Unconditional resolution of two stated open problems (Corollary~\ref{cor:open-probs}):} Theorem~\ref{thm:two-sys} settles the multiple-recurrence return times question of Assani, Folks, and Moore~\cite[Equation~(3), pp.~3--4]{AFM25} for all $J, K \ge 1$ with no Wiener--Wintner decay assumption, and resolves Problem~6 of Fornal and Krause~\cite[p.~17]{FK26}.
+\item \textbf{Iterated multi-stage chains (Theorem~\ref{thm:iterated}):} For any finite chain of $M \ge 1$ successively chosen probability-preserving systems and arbitrary finite blocks of linear iterates satisfying $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, nested measurable conull sets yield almost-everywhere convergence of the full $M$-system product against every nilsequence. Along standard intervals, this extends~\cite{Rud98,ZK13,ZK15,ZK18,GHWXZ26}.
+\item \textbf{Optimal and sharp universal Host--Kra orders at every stage (Theorem~\ref{thm:hk-orders} and Corollary~\ref{cor:hk-holder}):} Fix any chain of $M \ge 2$ standard invertible systems (not assumed ergodic), any nilsequence step $q \ge 0$, and pairwise distinct nonzero speeds within each stage. Across the full H\"older range~\eqref{eq:holder-chain}, stage $m$ has universal characteristic factor $Z_{d_m}(T_m)$ with
+\[
+d_m = q + \sum_{r=m}^M J_r - \1_{\{m=1\}}.
+\]
+Explicit adaptive triangular toral skew-shifts prove that no order $d_m$ can be lowered for even a single slot at any such speed tuple, even on ergodic systems.
+\end{enumerate}
+
+\begin{table}[t!]
+\centering
+\caption{Comparison of prior return times theorems and the results proved in this paper.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Lengths / Speeds & Prior literature & This paper \\
+\midrule
+Classical~\cite{Bou88,Bou89} & $(J,K)=(1,1)$ & Proved; $(d_1,d_2)=(1,1)$ & Special case (Thm.~\ref{thm:two-sys}) \\
+Single-term~\cite{Rud98,ZK13} & $J_m = 1$ ($1 \le m \le M$) & Proved; $d_m = M{-}m{+}1{-}\1_{\{m=1\}}$ & Arbitrary $J_m \ge 1$ (Thm.~\ref{thm:iterated}) \\
+Double source~\cite{ZK18} & $(J,K)=(2,1)$ & Proved; $(d_1,d_2)=(2,1)$ & Special case (Thm.~\ref{thm:two-sys}) \\
+Bilinear target~\cite{FK26} & $(J,K)=(1,2)$; $(1,-1)$ & Open (Problem~6) & Solved; $(2,2)$ (Cor.~\ref{cor:open-probs}) \\
+General $(J,K)$~\cite{AFM25} & $J,K \ge 1$ & Conditional on WW decay & Uncond.; $(J{+}K{-}1,K)$ (Cor.~\ref{cor:open-probs}) \\
+Full $M$-chains & $M,J_m \ge 1$, $a_{m,j}\in\Z$ & Open ($M{\ge}2$, beyond $J_m{=}1,(2,1)$) & Full H\"older + nilseq.\ (Thm.~\ref{thm:iterated}) \\
+Optimal Host--Kra & $M \ge 2$, $q \ge 0$, distinct & Open for general $J_m, q$ & Exact $d_m$ + sharpness (Thm.~\ref{thm:hk-orders}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Statements of the main theorems}\label{subsec:statements}
+
+Throughout this paper, a \emph{probability-preserving system} $(X, \mathcal{B}, \mu, T)$ consists of a probability space $(X, \mathcal{B}, \mu)$, not assumed standard or ergodic unless stated explicitly, and a measurable map $T : X \to X$ with $T_* \mu = \mu$. We call the system \emph{invertible} when $T$ is bimeasurable with measurable inverse $T^{-1}$. Whenever a system is \emph{standard} (a Lebesgue probability space), we pass modulo null sets to an isomorphic standard Borel model.
+
+Following~\cite[Definition~1.2]{HK09}, for an integer $q \ge 1$, a \emph{$q$-step basic nilsequence} is a sequence $(\psi(g^n \Gamma))_{n \in \Z}$, where $G/\Gamma$ is a $q$-step nilmanifold, $g \in G$, and $\psi \in C(G/\Gamma)$. A \emph{$q$-step nilsequence} is a uniform limit on $\Z$ of $q$-step basic nilsequences. A \emph{$0$-step nilsequence} is a constant sequence, and a \emph{nilsequence} is a $q$-step nilsequence for some $q \ge 0$. We write
+\[
+\E_{n < N} c_n := \frac{1}{N} \sum_{n=0}^{N-1} c_n \qquad (N \ge 1).
+\]
+For any bounded sequence, switching the summation range between $0 \le n < N$ and $1 \le n \le N$ alters the average by $O(1/N)$ and leaves convergence and limits unchanged.
+
+\begin{theorem}[Full multiple-source to multiple-target universal return times]\label{thm:two-sys}
+Let $(X, \mathcal{B}, \mu, T)$ be a probability-preserving system, let $J \ge 1$, let $a_1, \dots, a_J \in \Z$ be arbitrary integers (assumed nonnegative if $T$ is non-invertible), and let $f_j \in L^{p_j}(X, \mu)$ ($1 \le j \le J$) with $1 \le p_j \le \infty$ and $\sum_{j=1}^J 1/p_j \le 1$. Then there exists a measurable set $X' \in \mathcal{B}$ with $\mu(X') = 1$ such that for every $x \in X'$, every probability-preserving system $(Y, \mathcal{C}, \nu, S)$, every $K \ge 1$, every tuple $b_1, \dots, b_K \in \Z$ (assumed nonnegative if $S$ is non-invertible), and every $g_i \in L^{q_i}(Y, \nu)$ ($1 \le i \le K$) with $1 \le q_i \le \infty$ and
+\begin{equation}\label{eq:holder-two}
+\sum_{j=1}^J \frac{1}{p_j} + \sum_{i=1}^K \frac{1}{q_i} \le 1,
+\end{equation}
+the limit
+\begin{equation}\label{eq:two-sys-avg}
+\lim_{N \to \infty} \frac{1}{N} \sum_{n=0}^{N-1} \left(\prod_{j=1}^J f_j(T^{a_j n} x)\right) \left(\prod_{i=1}^K g_i(S^{b_i n} y)\right)
+\end{equation}
+exists for $\nu$-almost every $y \in Y$. For each $x \in X'$, there is in fact a single $\nu$-conull measurable set of $y \in Y$ on which the averages in~\eqref{eq:two-sys-avg} weighted by any nilsequence $(u_n)_{n \in \Z}$ converge simultaneously for all nilsequences $(u_n)$, throughout the complete H\"older range~\eqref{eq:holder-two}.
+\end{theorem}
+
+Theorem~\ref{thm:two-sys} corresponds to the $M = 2$ case of our general iterated theorem below (with $X'$ independent of the target length $K$ and target speeds, as verified in \S\ref{subsec:general-reductions}).
+
+\begin{theorem}[Iterated multi-stage multilinear return times]\label{thm:iterated}
+Let $M \ge 1$ and $J_1, \dots, J_M \ge 1$ be integers. Let $(X_1, \mathcal{B}_1, \mu_1, T_1)$ be a probability-preserving system, let $a_{1,1}, \dots, a_{1, J_1} \in \Z$ (nonnegative if $T_1$ is non-invertible), and let $f_{1, j} \in L^{p_{1,j}}(X_1, \mu_1)$ with $1 \le p_{1,j} \le \infty$ and $\sum_{j=1}^{J_1} 1/p_{1,j} \le 1$. Then there exists a measurable set $X_1' \in \mathcal{B}_1$ with $\mu_1(X_1') = 1$ such that for every $x_1 \in X_1'$,
+
+for every probability-preserving system $(X_2, \mathcal{B}_2, \mu_2, T_2)$, every tuple $a_{2,1}, \dots, a_{2, J_2} \in \Z$ (nonnegative if $T_2$ is non-invertible), and every $f_{2, j} \in L^{p_{2,j}}(X_2, \mu_2)$ with $\sum_{m=1}^2 \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, there exists a measurable set $X_2' \in \mathcal{B}_2$ (allowed to depend on $x_1$ and the stage-$2$ data) with $\mu_2(X_2') = 1$ such that for every $x_2 \in X_2'$,
+
+$\dots$,
+
+for every probability-preserving system $(X_M, \mathcal{B}_M, \mu_M, T_M)$, every tuple $a_{M,1}, \dots, a_{M, J_M} \in \Z$ (nonnegative if $T_M$ is non-invertible), and every $f_{M, j} \in L^{p_{M,j}}(X_M, \mu_M)$ satisfying the joint H\"older condition
+\begin{equation}\label{eq:holder-chain}
+\sum_{m=1}^M \sum_{j=1}^{J_m} \frac{1}{p_{m,j}} \le 1,
+\end{equation}
+the limit
+\begin{equation}\label{eq:chain-avg}
+\lim_{N \to \infty} \frac{1}{N} \sum_{n=0}^{N-1} \prod_{m=1}^M \prod_{j=1}^{J_m} f_{m,j}\bigl(T_m^{a_{m,j} n} x_m\bigr)
+\end{equation}
+exists for $\mu_M$-almost every $x_M \in X_M$. Throughout the complete H\"older duality range~\eqref{eq:holder-chain}, the final $\mu_M$-conull set can be chosen so that the averages of $u_n \prod_{m=1}^M \prod_{j=1}^{J_m} f_{m,j}(T_m^{a_{m,j} n} x_m)$ converge simultaneously for every nilsequence $(u_n)_{n \in \Z}$.
+\end{theorem}
+
+Throughout the paper, the phrase ``complete H\"older duality range'' refers to the region
+\[
+\sum_{m=1}^M \sum_{j=1}^{J_m} \frac{1}{p_{m,j}} \le 1,
+\]
+including the duality boundary $\sum 1/p_{m,j} = 1$ and $L^1$ endpoints. We do not treat the separate break-of-duality regime $\sum 1/p_{m,j} > 1$ mentioned in~\cite[Footnote~1]{AFM25}.
+
+For standard invertible probability-preserving systems (not assumed ergodic), we next identify the exact optimal orders in the Host--Kra hierarchy at every stage $m \in \{1, \dots, M\}$ against $q$-step nilsequences across the full H\"older range~\eqref{eq:holder-chain}. Here $Z_k(T)$ denotes the $k$-th Host--Kra factor of a standard invertible system $(X, \mu, T)$~\cite[Theorem~10.1]{HK05}, \cite[\S 2.2]{CFH11}, with $Z_0(T) = \mathcal{I}(T)$. For a general (possibly non-standard) invertible ergodic system $(Y, \mathcal{C}, \nu, S)$, we define $Z_K(S)$ as the join of the pullbacks of $Z_K$ from all countably generated $S$-invariant factors (a directed family by~\cite[Proposition~4.6]{HK05}).
+
+\begin{theorem}[Optimal and sharp universal Host--Kra orders at every stage]\label{thm:hk-orders}
+Let $M \ge 2$ and $q \ge 0$ be integers, let $J_1, \dots, J_M \ge 1$, and for each $1 \le m \le M$ let $a_{m,1}, \dots, a_{m, J_m} \in \Z \setminus \{0\}$ be pairwise distinct nonzero integers. Define
+\begin{equation}\label{eq:hk-orders}
+s_m := q + \sum_{r=m+1}^M J_r, \qquad d_m := J_m + s_m - \1_{\{m=1\}} \qquad (1 \le m \le M).
+\end{equation}
+\begin{enumerate}
+\item \emph{(Universal characteristic factor $Z_{d_m}(T_m)$ across the full H\"older range.)} In the nested quantifier order of Theorem~\ref{thm:iterated} for standard invertible systems $(X_m, \mathcal{B}_m, \mu_m, T_m)$ and observables $f_{m, j} \in L^{p_{m,j}}(X_m, \mu_m)$ satisfying~\eqref{eq:holder-chain}, if $\E_{\mu_m}(f_{m, j} \mid Z_{d_m}(T_m)) = 0$ for any single slot $(m, j)$, then the limit of $\E_{n < N} u_n \prod_{r=1}^M \prod_{i=1}^{J_r} f_{r, i}(T_r^{a_{r,i} n} x_r)$ equals $0$ simultaneously for every $q$-step nilsequence $(u_n)_{n \in \Z}$. At $M = 2$ and $q = 0$, the factors $Z_{J+K-1}(T)$ on the source and $Z_K(S)$ on the target are therefore universal pointwise characteristic factors for all distinct nonzero speeds, and $Z_K(S)$ extends to arbitrary invertible ergodic targets (including non-standard ones) via shift coding.
+\item \emph{(Simultaneous optimality at every stage and every speed tuple.)} For every prescribed collection of distinct nonzero speed tuples $(a_{m,1}, \dots, a_{m, J_m})_{m=1}^M$, there exist an ergodic invertible standard system $(X_1, \mu_1, T_1)$ (a skew shift on $\T^{d_1}$) and unimodular observables $f_{1, j}$ with $\E_{\mu_1}(f_{1, j} \mid Z_{d_1 - 1}(T_1)) = 0$ for all $j$, such that for $\mu_1$-a.e.\ $x_1$, there exist an ergodic invertible standard system $(X_2, \mu_2, T_2)$ and unimodular $f_{2, j}$ with $\E_{\mu_2}(f_{2, j} \mid Z_{d_2 - 1}(T_2)) = 0$ for all $j$, and so on inductively through stage $M$ with $\E_{\mu_M}(f_{M, j} \mid Z_{d_M - 1}(T_M)) = 0$ for all $j$, such that for $\mu_M$-almost every $x_M$ there exists a $q$-step nilsequence $(u_n)$ (allowed to depend on $x_1, \dots, x_M$, and a unimodular constant when $q = 0$) satisfying
+\[
+u_n \prod_{m=1}^M \prod_{j=1}^{J_m} f_{m, j}\bigl(T_m^{a_{m,j} n} x_m\bigr) = 1 \qquad \forall n \in \Z.
+\]
+When $q = 0$, the unweighted product is constant in $n$ of modulus $1$. Thus no order $d_m$ in~\eqref{eq:hk-orders} can be lowered for even a single slot at any such fixed speed tuples, even on ergodic systems.
+\end{enumerate}
+\end{theorem}
+
+The asymmetry $-\1_{\{m=1\}}$ in~\eqref{eq:hk-orders} has a clear structural cause. At stage $1$, there is no prior weight, so integrating the signed cube correlations over $x_1$ shifts away one factor and invokes~\cite[Lemma~2.4]{ZK18} on $J_1 - 1$ remaining terms. At every later stage $m \ge 2$, an arbitrary past weight prevents that shift and forces the $L^2$ estimate of Proposition~\ref{prop:l2-unif}(1) at full order $J_m$. At $M = 2$, formula~\eqref{eq:hk-orders} specializes to $(d_1, d_2) = (1, 1)$ for $(J, K, q) = (1, 1, 0)$~\cite{Bou89}, $(2, 1)$ for $(2, 1, 0)$~\cite[Theorem~1.4]{ZK18}, $(2, 2)$ for $(1, 2, 0)$~\cite[Problem~6]{FK26}, and $(J + K - 1, K)$ for general $(J, K, 0)$, matching the source order in~\cite[Corollary~8.3]{AFM25} without any Wiener--Wintner decay assumption.
+
+Theorems~\ref{thm:two-sys} and~\ref{thm:hk-orders} settle both open problems directly.
+
+\begin{corollary}[Resolution of the Assani--Folks--Moore and Fornal--Krause problems]\label{cor:open-probs}
+\hfill
+\begin{enumerate}
+\item For all $J, K \ge 1$, every probability-preserving system $(X, \mathcal{B}, \mu, T)$, and all $f_1, \dots, f_J \in L^\infty(X, \mu)$, there is a full-measure set $X' \subset X$ such that for every $x \in X'$, every system $(Y, \mathcal{C}, \nu, S)$, and all $g_1, \dots, g_K \in L^\infty(Y, \nu)$, the averages
+\[
+\frac{1}{N} \sum_{n=0}^{N-1} \left(\prod_{j=1}^J f_j(T^{jn} x)\right) \left(\prod_{k=1}^K g_k(S^{kn} y)\right)
+\]
+converge for $\nu$-a.e.\ $y \in Y$. This resolves~\cite[Equation~(3), pp.~3--4]{AFM25} unconditionally with no Wiener--Wintner decay hypothesis, while Theorem~\ref{thm:hk-orders} provides the exact optimal Host--Kra orders for vanishing in place of the power-type decay conditions in~\cite[Theorem~8.1 and Corollary~8.3]{AFM25}.
+\item For every probability-preserving system $(\Omega, \mathcal{F}, \mu_0, S)$ and every $h \in L^\infty(\Omega, \mu_0)$, there exists a full-measure set $\Omega_h \subset \Omega$ such that for every $\omega \in \Omega_h$, every invertible probability-preserving system $(X, \mathcal{B}, \mu, T)$, and all $f, g \in L^\infty(X, \mu)$, the averages
+\[
+\frac{1}{N} \sum_{n=0}^{N-1} h(S^n \omega)\, f(T^n x)\, g(T^{-n} x)
+\]
+converge for $\mu$-a.e.\ $x \in X$. This settles Problem~6 of~\cite[p.~17]{FK26}.
+\end{enumerate}
+\end{corollary}
+
+\subsection{Outline of the proof}\label{subsec:architecture}
+
+Five technical sections interlock through a topological orbit invariant, Definition~\ref{def:admissible}. An orbit $z_n = U^n z_0$ on a finite product $K_W$ of compact metric spaces is \emph{admissible} if, along every arithmetic progression $n \mapsto dn + t$ ($d \ge 1$, $t \in \Z$), continuous tests $F(z_n)$ obey three conditions: \textbf{(a)} universal convergence against every nilsequence, which produces an empirical law $m_W$; \textbf{(b)} universal ordinary return times for every single-term target average; and \textbf{(c)} ergodic coordinate marginals over distal bases with relative weak mixing and joint conditional fiber independence.
+
+Section~\ref{sec:source-machinery} gives a direct ergodic warm-up. Any ergodic first system $(X, \mu, T)$ and finite bounded tuple $(f_1, \dots, f_J)$ generate an admissible orbit on a compact regular model for $\mu$-a.e.\ $x \in X$ (Lemma~\ref{lem:compact-model}, Propositions~\ref{prop:source-a} and~\ref{prop:source-c}, and Theorem~\ref{thm:source-b}). Theorem~\ref{thm:closure} applied to the empty one-point orbit later subsumes this start without ergodicity, but the direct proof shows the self-correlation joining and BFKO check clearly.
+
+In \S\ref{sec:distal-reduction}, we prove the weighted distal reduction (Theorem~\ref{thm:distal-red}) for any admissible orbit and ergodic target $(Y, \nu, S)$: if one target function is orthogonal to the maximal distal factor $D(S)$, the weighted averages converge to $0$ almost everywhere. We adapt the selected-law and square method of~\cite[\S\S 5--7]{GHWXZ26} (see also~\cite[\S\S 3--6]{Ope26}) to heterogeneous auxiliary systems carrying the source variable $W$. This uses the full heterogeneous scope of~\cite[Lemma~3.2]{GHWXZ26} (built on Host's joining theorem~\cite{Hos91} in the form~\cite[Theorem~1]{Ass00}) while keeping the external multiplier $F$ continuous in $C(K_W)$ inside the residue-averaged square~\eqref{eq:res-square}.
+
+Section~\ref{sec:distal-targets} proves sharp arbitrary-weight $L^2$ uniformity bounds (Proposition~\ref{prop:l2-unif}) and weighted multilinear pointwise convergence on any ergodic distal target (Theorem~\ref{thm:distal-conv}), using only property~(a). Appendix~\ref{app:distal-towers} (Lemmas~\ref{lem:fz-dichotomy}--\ref{lem:fiber-basis}) gives self-contained proofs of all Furstenberg--Zimmer inputs~\cite{Fur77,Zim76}: relative-square Hilbert--Schmidt kernels, relativized distal towers over $Z_\infty(S)$, and bounded fiberwise orthonormal bases.
+
+In \S\ref{sec:transfer-closure}, we combine \S\S\ref{sec:distal-reduction}--\ref{sec:distal-targets} into the Transfer Theorem (Theorem~\ref{thm:transfer}) and then prove Closure and Iteration (Theorem~\ref{thm:closure}). Appending a compact-model system $(Y, \nu, S)$ and block $(S^{b_i n} y)_{i=1}^K$ to an admissible orbit gives a new admissible orbit on a Borel conull set of $y \in Y$. The closure proof combines simultaneous nilsequence testing via~\cite{HK09} (Lemma~\ref{lem:sim-nil}), non-ergodic fiber laws (Lemma~\ref{lem:closure-ac}), and a commuting-action change of direction
+\[
+R = \Phi_D^p \Phi_V
+\]
+(Lemma~\ref{lem:closure-b}), so that all $2K + 1$ self-correlation factors run at distinct nonzero $R$-speeds under the old transfer theorem.
+
+Section~\ref{sec:hk-reductions} proves Theorem~\ref{thm:hk-orders} for bounded observables (Lemma~\ref{lem:mod-seminorm} and Theorem~\ref{thm:hk-bounded}) and carries out the four general reductions: repeated and zero speeds, non-invertible natural-extension descent, complete H\"older boundary truncation $\sum 1/p \le 1$, and independence of target parameters. It then lifts the optimal Host--Kra orders to the entire H\"older duality range (Corollary~\ref{cor:hk-holder}). Open frontiers appear in \S\ref{sec:discussion}.
+
+\section{Compact regular models and direct source-point machinery}\label{sec:source-machinery}
+
+In \S\S\ref{sec:source-machinery}--\ref{sec:distal-reduction} we work with real-valued bounded observables on standard invertible probability spaces; complex observables follow by splitting into real and imaginary parts. This section gives a direct verification that an ergodic first system produces an admissible orbit in the sense of Definition~\ref{def:admissible} almost everywhere. Theorem~\ref{thm:closure} applied to the empty one-point orbit will later subsume this start without assuming ergodicity.
+
+\subsection{Enriched compact regular model and progressed source orbits}\label{subsec:compact-model}
+
+Let $(X, \mathcal{B}, \mu, T)$ be an ergodic invertible standard probability-preserving system, let $J \ge 1$, let $a_1, \dots, a_J \in \Z \setminus \{0\}$ be distinct nonzero integers, and let $f_1, \dots, f_J \in L^\infty(X, \mu)$ be real-valued with $\|f_j\|_\infty \le 1$. Write $\pi_D : (X, \mu, T) \to (D(T), \nu_D, T_D)$ for the maximal distal factor of $(X, \mu, T)$ (constructed directly in Lemma~\ref{lem:fz-dichotomy} below), and set
+\[
+Z_\infty(T) := \bigvee_{k=1}^\infty Z_k(T) \subseteq D(T)
+\]
+for the join of all Host--Kra pro-nilfactors~\cite[Theorem~10.1]{HK05}. The inclusion $Z_\infty(T) \subseteq D(T)$ follows inductively from~\cite[Lemma~6.2 and Proposition~6.3]{HK05}, starting from the compact Kronecker factor $Z_1(T)$.
+
+\begin{lemma}[Enriched compact regular model]\label{lem:compact-model}
+There exist a compact metrizable space $K_0$, a homeomorphism $T_0 : K_0 \to K_0$, an ergodic $T_0$-invariant Borel probability measure $\mu_0$ on $K_0$ with $\supp(\mu_0) = K_0$, and a measure-theoretic isomorphism (modulo null sets) $\Phi : (X, \mu, T) \to (K_0, \mu_0, T_0)$ such that:
+\begin{enumerate}
+\item each $f_j$ ($1 \le j \le J$) descends to a real-valued continuous function $\tilde{f}_j \in C(K_0; \R)$ with $\|\tilde{f}_j\|_\infty \le 1$ and $f_j = \tilde{f}_j \circ \Phi$ $\mu$-a.e.;
+\item there is a countable $T_0$-invariant $\Q$-subalgebra $\mathcal{A}_0 \subset C(K_0; \R)$ containing $1$ and $\tilde{f}_1, \dots, \tilde{f}_J$ that is uniformly dense in $C(K_0; \R)$ (so its complexification is uniformly dense in $C(K_0)$), closed under both conditional expectations $\E_{\mu_0}(\cdot \mid Z_\infty(T_0))$ and $\E_{\mu_0}(\cdot \mid D(T_0))$ (with each image admitting a representative in $\mathcal{A}_0$), and such that $\mathcal{A}_0 \cap L^\infty(D(T_0))$ is $L^1(\mu_0)$-dense in the real subspace of $L^\infty(D(T_0))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $(X, \mathcal{B}, \mu)$ is standard Borel, pick a countable Borel family $\{B_r\}_{r \ge 1} \subset \mathcal{B}$ separating points of $X$. Since $L^1(D(T), \nu_D; \R)$ is separable, choose a countable family $\mathcal{D}_0$ of real-valued functions in the unit ball of $L^\infty(D(T))$ that is $L^1$-dense in that real unit ball. Define
+\[
+\mathcal{S}_0 := \{1, f_1, \dots, f_J\} \cup \{\1_{B_r} : r \ge 1\} \cup \mathcal{D}_0.
+\]
+Inductively let $\mathcal{S}_{m+1}$ be the countable $\Q$-algebra of bounded real-valued functions generated by
+\[
+\{h \circ T^n : h \in \mathcal{S}_m,\; n \in \Z\} \cup \bigl\{\E_\mu(h \mid Z_\infty(T)),\; \E_\mu(h \mid D(T)) : h \in \mathcal{S}_m\bigr\},
+\]
+and set $\mathcal{A} := \bigcup_{m=0}^\infty \mathcal{S}_m$. For each $h \in \mathcal{A}$, choose an everywhere-defined real Borel representative bounded pointwise by $\|h\|_\infty$. Because $\mathcal{A}$ is countable, there is a $T$-invariant Borel set $X_0 \subseteq X$ with $\mu(X_0) = 1$ on which all $\Q$-algebra identities ($h_1 + q h_2 = h_3$ and $h_1 h_2 = h_3$ for $q \in \Q$), all translate identities $h(Tx) = (h \circ T)(x)$, the unit identity $1(x) = 1$, and the agreement of each $\1_{B_r}$ with its chosen representative hold everywhere.
+
+Define an injective Borel map
+\[
+\Phi : X_0 \longrightarrow \prod_{h \in \mathcal{A}} [-\|h\|_\infty, \|h\|_\infty], \qquad \Phi(x)_h := h(x).
+\]
+Put $\mu_0 := \Phi_* \mu$ and $K_0 := \supp(\mu_0)$, which is compact and metrizable. On the ambient product space, the coordinate shift $(T_0 \omega)_h := \omega_{h \circ T}$ is a homeomorphism satisfying $\Phi(Tx) = T_0(\Phi(x))$ on $X_0$. Hence $(T_0)_* \mu_0 = \mu_0$ and $T_0(K_0) = K_0$ strictly. On the $T$-invariant $\mu$-conull Borel set $X_1 := X_0 \cap \Phi^{-1}(K_0)$, Lusin--Suslin's theorem implies that the injective Borel map $\Phi : X_1 \to K_0$ is a measure-theoretic isomorphism $(X, \mu, T) \xrightarrow{\sim} (K_0, \mu_0, T_0)$.
+
+All $\Q$-algebra identities hold pointwise on $\Phi(X_1)$. Since $\mu_0(\Phi(X_1)) = 1$, continuity extends them to all of $K_0 = \supp(\mu_0)$. The coordinate projections $\omega \mapsto \omega_h$ ($h \in \mathcal{A}$) therefore form a countable $T_0$-invariant $\Q$-subalgebra $\mathcal{A}_0 \subset C(K_0; \R)$ containing $1$ and separating points of $K_0$. By the Stone--Weierstrass theorem, $\mathcal{A}_0$ is uniformly dense in $C(K_0; \R)$. Because $\Phi$ is a mod-zero isomorphism, $\Phi^*$ identifies $Z_\infty(T_0)$ with $Z_\infty(T)$ and $D(T_0)$ with $D(T)$ along with their conditional expectations.
+\end{proof}
+
+The isomorphism $\Phi$ from $(X, \mu, T)$ to $(K_0, \mu_0, T_0)$ preserves every ergodic average and conull set. Throughout the rest of \S\ref{sec:source-machinery}, we identify $(X, \mu, T)$ with $(K_0, \mu_0, T_0)$ and retain $\mathcal{A}_0 \subset C(K_0; \R)$. Let $\mathcal{F} \subset C(K_0^J)$ be the countable $\Q(i)$-linear span of elementary products $\phi_1 \otimes \dots \otimes \phi_J$ ($\phi_j \in \mathcal{A}_0$), which is uniformly dense in $C(K_0^J)$ by Stone--Weierstrass. For each pair $(d, t) \in \N_{\ge 1} \times \Z$, define the progressed orbit sequence in $K_0^J$ by
+\begin{equation}\label{eq:prog-orbit}
+z_n^{(d,t)}(x) := \bigl(T^{a_1(dn+t)} x, \dots, T^{a_J(dn+t)} x\bigr) \in K_0^J \qquad (n \in \Z),
+\end{equation}
+which evolves under the product homeomorphism
+\begin{equation}\label{eq:prog-shift}
+U_d := T^{d a_1} \times \dots \times T^{d a_J} : K_0^J \longrightarrow K_0^J.
+\end{equation}
+
+\subsection{Universal nilsequence compatibility and empirical laws}\label{subsec:source-a}
+
+\begin{proposition}[Source property (a) for a single system]\label{prop:source-a}
+There exists a Borel set $X_{(a)} \subset K_0$ with $\mu(X_{(a)}) = 1$ such that for every $x \in X_{(a)}$, every $(d, t) \in \N_{\ge 1} \times \Z$, and every $F \in C(K_0^J)$:
+\begin{enumerate}
+\item for every nilsequence $(\psi_n)_{n \in \Z}$, the limit $\lim_{N \to \infty} \E_{n < N} \psi_n F(z_n^{(d,t)}(x))$ exists;
+\item there exists a unique $U_d$-invariant Borel probability measure $m_W^{(d,t)}(x)$ on $K_0^J$ satisfying
+\begin{equation}\label{eq:emp-law}
+\lim_{N \to \infty} \E_{n < N} F\bigl(z_n^{(d,t)}(x)\bigr) = \int_{K_0^J} F\, dm_W^{(d,t)}(x) \qquad \forall F \in C(K_0^J).
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix $(d, t) \in \N_{\ge 1} \times \Z$ and an elementary product $F = \phi_1 \otimes \dots \otimes \phi_J$ with $\phi_j \in \mathcal{A}_0$. Put $c_j := d a_j$ (distinct nonzero integers) and $h_j := \phi_j \circ T^{a_j t} \in \mathcal{A}_0$, so that
+\[
+F\bigl(z_n^{(d,t)}(x)\bigr) = \prod_{j=1}^J h_j(T^{c_j n} x).
+\]
+By~\cite[Theorem~1.1]{GHWXZ26}, the ergodic system $(K_0, \mu, T)$ has property $P_J$ with parameters $(c_1, \dots, c_J)$ along $\{1, \dots, N\}$ in the sense of~\cite[\S 1]{ZK15}. By~\cite[Corollary~1.4 and Proposition~1.3(1)]{ZK15}, there is a full-measure Borel set $X_{(a)}^{(d,t,F)} \subset K_0$ on which $\lim_{N \to \infty} \E_{n < N} \psi_n F(z_n^{(d,t)}(x))$ exists for every nilsequence $(\psi_n)$.
+
+Let $X_{(a)}$ be the countable intersection of $X_{(a)}^{(d,t,F)}$ over all $(d, t) \in \N_{\ge 1} \times \Z$ and all elementary products from $\mathcal{A}_0$. By linearity, (1) holds on $X_{(a)}$ for every $F \in \mathcal{F}$. Given an arbitrary $F \in C(K_0^J)$ and $\varepsilon > 0$, choose $F_0 \in \mathcal{F}$ with $\|F - F_0\|_\infty < \varepsilon$. Because every nilsequence $(\psi_n)$ is bounded, replacing $F$ by $F_0$ changes the averages by at most $\varepsilon \sup_n |\psi_n|$. That proves (1) for all $F \in C(K_0^J)$. With $\psi_n \equiv 1$, we obtain a positive unital linear functional on $C(K_0^J)$, which the Riesz representation theorem represents by a unique Borel probability measure $m_W^{(d,t)}(x)$ satisfying~\eqref{eq:emp-law}. By telescoping,
+\[
+\E_{n < N} \Bigl(F\bigl(U_d z_n^{(d,t)}(x)\bigr) - F\bigl(z_n^{(d,t)}(x)\bigr)\Bigr) = O\bigl(\|F\|_\infty / N\bigr),
+\]
+so $m_W^{(d,t)}(x)$ is $U_d$-invariant.
+\end{proof}
+
+\subsection{Arbitrary-\texorpdfstring{$J$}{J} universal ordinary return times}\label{subsec:source-b}
+
+\begin{theorem}[Source property (b) for a single system]\label{thm:source-b}
+There exists a Borel set $X_{(b)} \subset K_0$ with $\mu(X_{(b)}) = 1$ such that for every $x \in X_{(b)}$, every $(d, t) \in \N_{\ge 1} \times \Z$, every $F \in C(K_0^J)$, every probability-preserving system $(Y, \mathcal{C}, \nu, S)$, and every $g \in L^\infty(Y, \nu)$, the limit
+\begin{equation}\label{eq:ord-rt}
+\lim_{N \to \infty} \E_{n < N} F\bigl(z_n^{(d,t)}(x)\bigr)\, g(S^n y)
+\end{equation}
+exists for $\nu$-almost every $y \in Y$. If $F = \bigotimes_{j=1}^J \phi_j$ ($\phi_j \in \mathcal{A}_0$) has some factor $\phi_{j_0} \perp Z_\infty(T)$, then the limit~\eqref{eq:ord-rt} vanishes for $\nu$-a.e.\ $y \in Y$.
+\end{theorem}
+
+\begin{proof}
+By linearity and uniform density of $\mathcal{F}$ in $C(K_0^J)$, fix $(d, t) \in \N_{\ge 1} \times \Z$ and an elementary product $F = \phi_1 \otimes \dots \otimes \phi_J$ ($\phi_j \in \mathcal{A}_0$). It suffices to prove both claims on a full-measure Borel set $X_{(b)}^{(d,t,F)}$ and take the countable intersection. Put $c_j := d a_j$ and $h_j := \phi_j \circ T^{a_j t} \in \mathcal{A}_0$. By Lemma~\ref{lem:compact-model}(2), both $h_j^{\mathrm{nil}} := \E_\mu(h_j \mid Z_\infty(T))$ and $h_j^\perp := h_j - h_j^{\mathrm{nil}}$ lie in $\mathcal{A}_0 \subset C(K_0)$. We expand $\prod_{j=1}^J (h_j^{\mathrm{nil}} + h_j^\perp)$ to decompose $F(z_n^{(d,t)}(x))$ into $2^J$ products $u_n(x) = \prod_{j=1}^J u_j(T^{c_j n} x)$ with $u_j \in \mathcal{A}_0$. Two cases arise.
+
+\emph{Case 1: Every factor satisfies $u_j = h_j^{\mathrm{nil}} \in L^\infty(Z_\infty(T))$.}
+Rescale so that $\|u_j\|_\infty \le 1$. Because $Z_\infty(T) = \bigvee_{k=1}^\infty Z_k(T)$ and each $Z_k(T)$ is an inverse limit of $k$-step nilsystems~\cite[Theorem~10.1]{HK05}, for every $r \ge 1$ and $1 \le j \le J$ there exists $\psi_{j,r} \in L^\infty(Z_\infty(T))$ with $\|\psi_{j,r}\|_\infty \le 1$ and $\|u_j - \psi_{j,r}\|_{L^1(\mu)} < 2^{-r}$ such that $n \mapsto \psi_{j,r}(T^{c_j n} x)$ is a nilsequence on a full-measure Borel set $X_{j,r} \subset K_0$. (We use the inverse nilrotation when $c_j < 0$.) Let $X_1' \subseteq \bigcap_{j,r} X_{j,r}$ be the full-measure Borel set where Birkhoff's theorem for $T^{c_j}$ gives
+\[
+\lim_{N \to \infty} \E_{n < N} |u_j - \psi_{j,r}|(T^{c_j n} x) = \E_\mu\bigl(|u_j - \psi_{j,r}| \mid \mathcal{I}(T^{c_j})\bigr)(x)
+\]
+for all $j, r$, and where these conditional expectations vanish as $r \to \infty$ (a.e.\ because $\|u_j - \psi_{j,r}\|_{L^1(\mu)}$ is summable).
+
+Fix $x \in X_1'$, any probability-preserving system $(Y, \mathcal{C}, \nu, S)$, and any $g \in L^\infty(Y, \nu)$ with $\|g\|_\infty \le 1$. Code $g$ into a compact metric one-sided shift, lift to its stationary invertible two-sided natural extension, and disintegrate into ergodic components. Each finite product $w_{n,r}(x) := \prod_{j=1}^J \psi_{j,r}(T^{c_j n} x)$ is a nilsequence. We invoke~\cite[Theorem~2.22]{HK09} and intersect with the $\nu$-conull set where $|g(S^n y)| \le 1$ for all $n \ge 0$; this produces a single $\nu$-conull set $Y' \subset Y$ on which $\E_{n < N} w_{n,r}(x) g(S^n y)$ converges as $N \to \infty$ for every $r \ge 1$. Telescoping gives, for every $y \in Y'$ and every $r \ge 1$,
+\[
+\limsup_{M, N \to \infty} \bigl|\E_{n < N} u_n(x) g(S^n y) - \E_{n < M} u_n(x) g(S^n y)\bigr| \le 2 \sum_{j=1}^J \E_\mu\bigl(|u_j - \psi_{j,r}| \mid \mathcal{I}(T^{c_j})\bigr)(x).
+\]
+Letting $r \to \infty$ proves convergence at every $y \in Y'$.
+
+\emph{Case 2: Some factor $u_{j_0} = h_{j_0}^\perp$ satisfies $u_{j_0} \perp Z_\infty(T)$.}
+Rescale so that $\|u_j\|_\infty \le 1$ for all $j$. Then $\|u_{j_0}\|_{U^{J+1}(T)} = 0$, where the modified uniformity seminorms $\|\cdot\|_{U^l(\cdot, c)}$ of~\cite[Definition~2.1]{ZK18} are recalled in~\eqref{eq:hk-seminorm}. On the compact metrizable space $\widetilde{X} := K_0^{J+1}$ with the diagonal homeomorphism $\widetilde{T} := (T, T, \dots, T)$, define a $\widetilde{T}$-invariant Borel probability measure $\widetilde{\mu}$ by
+\begin{equation}\label{eq:self-corr-mu}
+\int_{\widetilde{X}} G\, d\widetilde{\mu} := \lim_{H \to \infty} \E_{h < H} \int_{K_0} G\bigl(x, T^{c_1 h} x, \dots, T^{c_J h} x\bigr)\, d\mu(x) \qquad \forall G \in C(\widetilde{X}).
+\end{equation}
+On elementary products,~\cite[Theorem~1.1]{GHWXZ26} and dominated convergence yield the limit~\eqref{eq:self-corr-mu}. Uniform density extends it to all $G \in C(\widetilde{X})$, and $T$-invariance of $\mu$ implies $\widetilde{T}$-invariance of $\widetilde{\mu}$. By~\cite[Theorem~1.1]{GHWXZ26}, there is a full-measure Borel set $X_{\mathrm{gen}} \subset K_0$ of points $x \in K_0$ for which $\lim_{H \to \infty} \E_{h < H} \Phi(T^{c_1 h} x, \dots, T^{c_J h} x)$ exists for every $\Phi \in \mathcal{F}$. For each $x \in X_{\mathrm{gen}}$, the empirical measure $\nu_x := \lim_{H \to \infty} \E_{h < H} \delta_{(T^{c_1 h} x, \dots, T^{c_J h} x)}$ exists on $K_0^J$, integrates all $\Phi \in C(K_0^J)$, and gives the regular disintegration
+\begin{equation}\label{eq:self-corr-disint}
+\int_{\widetilde{X}} G(x, \xi)\, d\widetilde{\mu}(x, \xi) = \int_{K_0} \left(\int_{K_0^J} G(x, \xi)\, d\nu_x(\xi)\right) d\mu(x) \qquad \forall G \in C(\widetilde{X}).
+\end{equation}
+
+By the mean ergodic theorem, the $(x, \xi_{j_0})$-marginal $\widetilde{\mu}_{0, j_0}$ of $\widetilde{\mu}$ equals $\mu \otimes_{\mathcal{I}(T^{c_{j_0}})} \mu$. Since $(K_0, \mu, T)$ is ergodic and $c_{j_0} \ne 0$, the invariant $\sigma$-algebra $\mathcal{I}(T^{c_{j_0}})$ has $s \mid |c_{j_0}|$ equal atoms $E_1, \dots, E_s$ of measure $1/s$ cycled by $T$~\cite[(2.7)]{GHWXZ26}, so
+\[
+\widetilde{\mu}_{0, j_0} = s \cdot (\mu \otimes \mu)\Big|_{\bigcup_{r=1}^s (E_r \times E_r)}.
+\]
+Put $F_j(x, \xi_1, \dots, \xi_J) := u_j(x) u_j(\xi_j) \in C(\widetilde{X})$. For every integer $c \ge 1$, the ergodic-disintegration identity~\cite[(2.2)]{ZK18} (following~\cite[Lemma~3.1]{ZK18}) and~\cite[Lemma~2.6, p.~4]{ZK18} with $l = J$ and $a = b = 1$ give
+\begin{equation}\label{eq:uj-vanish}
+\begin{aligned}
+\|F_{j_0}\|_{U^J(\widetilde{X}, \widetilde{\mu}, \widetilde{T}, c)}
+&= \|u_{j_0} \otimes u_{j_0}\|_{U^J(K_0^2, \widetilde{\mu}_{0, j_0}, T \times T, c)} \\
+&\le s^{2^{-J}} \|u_{j_0} \otimes u_{j_0}\|_{U^J(K_0^2, \mu \otimes \mu, T \times T, c)}
+\le s^{2^{-J}} c^{2^{-J}} \|u_{j_0}\|_{U^{J+1}(T)}^2 = 0.
+\end{aligned}
+\end{equation}
+Consider the self-correlation averages on $(\widetilde{X}, \widetilde{\mu}, \widetilde{T})$:
+\begin{equation}\label{eq:self-corr-avg}
+\E_{n < N} \prod_{j=1}^J F_j\bigl(\widetilde{T}^{c_j n}(x, \xi_1, \dots, \xi_J)\bigr)
+= \E_{n < N} u_n(x) \prod_{j=1}^J u_j(T^{c_j n} \xi_j).
+\end{equation}
+Because the convergence set is Borel,~\cite[Theorem~1.1]{GHWXZ26} and ergodic decomposition show that~\eqref{eq:self-corr-avg} converges $\widetilde{\mu}$-a.e.\ as $N \to \infty$. Take $c = |c_1|$ if $J = 1$ and $c = |c_{j_0} - c_{j_1}|$ (for any $j_1 \ne j_0$) if $J > 1$; then~\cite[Lemma~2.4]{ZK18} and~\eqref{eq:uj-vanish} show that the $L^2(\widetilde{\mu})$-limit is $0$. Thus~\eqref{eq:self-corr-avg} converges to $0$ for $\widetilde{\mu}$-a.e.\ $(x, \xi)$.
+
+By~\eqref{eq:self-corr-disint}, there is a full-measure Borel set $X_2' \subseteq X_{\mathrm{gen}}$ on which~\eqref{eq:self-corr-avg} tends to $0$ for $\nu_x$-a.e.\ $\xi \in K_0^J$. Fix $x \in X_2'$ and $\delta > 0$, pick $\eta_\delta \in C(\R)$ with $\1_{[-\delta/2, \delta/2]} \le \eta_\delta \le \1_{(-\delta, \delta)}$, and for integers $1 \le L \le R$ set
+\[
+\Psi_{x, \delta, L, R}(\xi) := \prod_{N = L}^R \eta_\delta\!\left(\E_{n < N} u_n(x) \prod_{j=1}^J u_j(T^{c_j n} \xi_j)\right) \in C(K_0^J).
+\]
+At $\xi = (T^{c_1 h} x, \dots, T^{c_J h} x)$, we have $\Psi_{x, \delta, L, R}(\xi) \le \1_{S_{\delta, L, R}(u(x))}(h)$, where
+\[
+S_{\delta, L, R}(u(x)) := \bigl\{h \in \Z : \forall L \le N \le R,\; \bigl|\E_{n < N} u_n(x) u_{n+h}(x)\bigr| < \delta\bigr\}.
+\]
+Write $\underline{d}(S) := \liminf_{H \to \infty} \E_{h < H} \1_S(h)$ for lower asymptotic density. Genericity of $x \in X_{\mathrm{gen}}$ for all of $C(K_0^J)$ gives
+\begin{equation}\label{eq:bfko-bound}
+\begin{aligned}
+\underline{d}\bigl(S_{\delta, L, R}(u(x))\bigr)
+&\ge \lim_{H \to \infty} \E_{h < H} \Psi_{x, \delta, L, R}\bigl(T^{c_1 h} x, \dots, T^{c_J h} x\bigr) \\
+&= \int_{K_0^J} \Psi_{x, \delta, L, R}\, d\nu_x
+\ge \nu_x\!\left(\left\{\xi : \sup_{N \ge L} \left|\E_{n < N} u_n(x) \prod_{j=1}^J u_j(T^{c_j n} \xi_j)\right| \le \frac{\delta}{2}\right\}\right).
+\end{aligned}
+\end{equation}
+The right-hand side of~\eqref{eq:bfko-bound} is independent of $R \ge L$ and tends to $1$ as $L \to \infty$. Hence $u(x)$ satisfies the BFKO orthogonality condition $(\perp)$ of~\cite[p.~2]{ZK14} along the tempered strong F\o lner sequence $\{0, \dots, N-1\}$ in $\Z$. By~\cite[Theorem~1.2]{ZK14}, for every invertible ergodic target $(Y, \mathcal{C}, \nu, S)$ and every $g \in L^\infty(Y, \nu)$, $\E_{n < N} u_n(x) g(S^n y) \to 0$ for $\nu$-a.e.\ $y \in Y$. General targets (possibly non-ergodic or non-invertible) follow by one-sided shift coding, two-sided natural extension, and ergodic decomposition. Finally, if $\phi_{j_0} \perp Z_\infty(T)$, then $h_{j_0}^{\mathrm{nil}} = 0$, so every term lies in Case~2 and the limit vanishes.
+\end{proof}
+
+\subsection{Conditional fiber independence of the empirical source law}\label{subsec:source-c}
+
+\begin{proposition}[Source property (c) for a single system]\label{prop:source-c}
+There exists a Borel set $X_{(c)} \subseteq X_{(a)}$ with $\mu(X_{(c)}) = 1$ such that for every $x \in X_{(c)}$ and every $(d, t) \in \N_{\ge 1} \times \Z$, the empirical measure $m_W = m_W^{(d,t)}(x)$ on $(K_0^J, U_d)$ satisfies:
+\begin{enumerate}
+\item for each $1 \le j \le J$, the $j$-th marginal $\mu_j$ of $m_W$ is the unique ergodic component $\mu_j = s_j \cdot \mu|_{E_j}$ of $T^{d a_j}$ containing $T^{a_j t} x$, where $E_j = \pi_D^{-1}(D_j)$ is an atom of $\mathcal{I}(T^{d a_j}) \subseteq D(T)$ of measure $1/s_j$ ($s_j \mid |d a_j|$). With $\nu_j := s_j \cdot \nu_D|_{D_j}$, the coordinate system $(E_j, \mu_j, T^{d a_j}) \to (D_j, \nu_j, T_D^{d a_j})$ is ergodic and relatively weakly mixing over its distal base $D_j$, inheriting the exact fiber disintegration $\{\mu_z\}_{z \in D_j}$ from $(K_0, \mu, T) \to (D(T), \nu_D, T_D)$;
+\item writing $\pi_{D_W}(w_1, \dots, w_J) := (\pi_D(w_1), \dots, \pi_D(w_J)) \in D_W := D_1 \times \dots \times D_J$,
+\begin{equation}\label{eq:fiber-indep}
+\mathcal{L}_{m_W}\bigl((w_1, \dots, w_J) \mid \pi_{D_W}\bigr) = \bigotimes_{j=1}^J \mu_{\pi_D(w_j)}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $(d, t)$ and $1 \le j \le J$, Birkhoff's theorem for $T^{d a_j}$ on $\mathcal{A}_0$ identifies the $j$-th marginal $\mu_j$ of $m_W$ with the normalized restriction $\mu_j = s_j \cdot \mu|_{E_j}$ to the atom $E_j$ of $\mathcal{I}(T^{d a_j})$ containing $T^{a_j t} x$~\cite[(2.7)]{GHWXZ26}. Since $\mathcal{I}(T^{d a_j})$ is finite, it lies inside $D(T)$, so $E_j = \pi_D^{-1}(D_j)$ with $\nu_D(D_j) = 1/s_j$, and the disintegration $\mu_j = \int_{D_j} \mu_z\, d\nu_j(z)$ retains the same fiber measures $\mu_z$. Given $f, g \in L^\infty(\mu_j)$ with $\E_{\mu_j}(f \mid D_j) = 0$, their zero extensions $\tilde{f} := f \1_{E_j}$ and $\tilde{g} := g \1_{E_j}$ satisfy $\E_\mu(\tilde{f} \mid D(T)) = 0$. Applying~\cite[(2.4)]{GHWXZ26} with $c = d a_j$ yields
+\[
+\E_{h < H} \int_{D_j} \bigl|\E_{\mu_j}(g (f \circ T^{d a_j h}) \mid D_j)\bigr|^2 d\nu_j
+= s_j\, \E_{h < H} \int_{D(T)} \bigl|\E_\mu(\tilde{g}(\tilde{f} \circ T^{d a_j h}) \mid D(T))\bigr|^2 d\nu_D \longrightarrow 0
+\]
+as $H \to \infty$, which proves (1).
+
+For (2), fix $(d, t)$ and tests $\phi_j \in \mathcal{A}_0$, $\psi_j \in \mathcal{A}_0 \cap L^\infty(D(T))$ ($1 \le j \le J$). By Lemma~\ref{lem:compact-model}(2), we have $\phi_j^D := \E_\mu(\phi_j \mid D(T)) \in \mathcal{A}_0$. We apply~\cite[Theorem~1.2]{GHWXZ26} (pointwise characteristicity of $D(T)$ for the distinct nonzero speeds $d a_1, \dots, d a_J$) to $(\phi_j \psi_j) \circ T^{a_j t}$, and intersect over the countable family of $(d, t)$, $\phi_j \in \mathcal{A}_0$, and $\psi_j \in \mathcal{A}_0 \cap L^\infty(D(T))$. On the resulting full-measure Borel set,
+\begin{align*}
+\int_{K_0^J} \prod_{j=1}^J \phi_j(w_j) \psi_j(w_j)\, dm_W
+&= \lim_{N \to \infty} \E_{n < N} \prod_{j=1}^J (\phi_j \psi_j)\bigl(T^{a_j(dn+t)} x\bigr) \\
+&= \lim_{N \to \infty} \E_{n < N} \prod_{j=1}^J (\phi_j^D \psi_j)\bigl(T^{a_j(dn+t)} x\bigr)
+= \int_{K_0^J} \prod_{j=1}^J \phi_j^D(w_j) \psi_j(w_j)\, dm_W.
+\end{align*}
+Since $\mu_j \le s_j \mu$, the algebra $\mathcal{A}_0$ is $L^1(\mu_j)$-dense in $L^\infty(\mu_j)$ and $\mathcal{A}_0 \cap L^\infty(D(T))$ is $L^1(\nu_j)$-dense in $L^\infty(D_j, \nu_j)$. We telescope one coordinate at a time to extend this identity to all bounded measurable $\phi_j \in L^\infty(\mu_j)$ and $\psi_j \in L^\infty(D_j, \nu_j)$, with no uniform $L^\infty$ bound required on the $L^1$ approximants. This proves~\eqref{eq:fiber-indep}.
+\end{proof}
+
+\section{Distal reduction with a prescribed source orbit}\label{sec:distal-reduction}
+
+\subsection{Admissible source orbits and selected measures}\label{subsec:admissible}
+
+Throughout \S\ref{sec:distal-reduction}, probability spaces are standard, transformations are invertible, all test functions are real-valued and bounded, and equalities of measurable functions hold almost everywhere. We formalize the orbit interface established in \S\ref{sec:source-machinery} and preserved under iteration in \S\ref{sec:transfer-closure}.
+
+\begin{definition}[Admissible source orbit]\label{def:admissible}
+Let $K_W$ be a finite product of compact metric spaces equipped with a product of homeomorphisms $U : K_W \to K_W$, and let $z_n = U^n z_0$ ($n \in \Z$) be an orbit. We call this orbit \emph{admissible} if the following three properties hold along every arithmetic progression $n \mapsto dn + t$ ($d \ge 1$, $t \in \Z$), writing $z_n$ for $z_{dn+t}$ and $U$ for $U^d$ on the progression:
+\begin{enumerate}
+\item[(a)] For every $F \in C(K_W)$ and every nilsequence $(u_n)$, the averages $\E_{n < N} F(z_n) u_n$ converge. In particular, the empirical measures converge weakly to a step-invariant Borel probability measure $m_W$ on $K_W$.
+\item[(b)] For every $F \in C(K_W)$, every probability-preserving system $(Y, m, S)$, and every $G \in L^\infty(Y, m)$, the averages $\E_{n < N} F(z_n) G(S^n y)$ converge for $m$-almost every $y \in Y$.
+\item[(c)] Each coordinate of $K_W$, equipped with its marginal of $m_W$ and its own step, is ergodic and admits a distal factor over which it is relatively weakly mixing. Conditioned on the tuple $D_W$ of these distal bases, the joint coordinate law under $m_W$ is the product of the respective fiber measures (both $m_W$ and $D_W$ may depend on the progression).
+\end{enumerate}
+\end{definition}
+
+The empty product is the one-point system, which is admissible by~\cite[Corollary~3.4]{HK09} for~(a), Birkhoff's theorem for~(b), and vacuously for~(c). By Propositions~\ref{prop:source-a} and~\ref{prop:source-c} and Theorem~\ref{thm:source-b}, for any ergodic invertible standard system $(X, \mu, T)$ and finite bounded tuple on the enriched compact model of Lemma~\ref{lem:compact-model}, the orbit~\eqref{eq:prog-orbit} is admissible for $\mu$-almost every $x \in X$.
+
+Write $W$ for the coordinate random variable on $(K_W, m_W)$. By~\cite[(2.4)--(2.6)]{GHWXZ26}, the extension $W \to D_W$ is relatively weakly mixing, and relative weak mixing passes to nonzero powers and to products of fiber measures over a joining of distal bases. By relative disjointness of relatively weakly mixing and distal extensions, any such conditional product persists upon conditioning on a larger distal parameter in an invariant joining. None of these facts requires ergodicity of the joint law.
+
+\begin{theorem}[Weighted distal reduction]\label{thm:distal-red}
+Let $z_n$ be an admissible orbit, let $F \in C(K_W)$, and let $I \subset \Z \setminus \{0\}$ be finite and nonempty. Let $(X, \mu, T)$ be an ergodic invertible standard probability-preserving system with maximal distal factor $D$. For bounded measurable functions $f_i \in L^\infty(X, \mu)$ ($i \in I$), if $\E_\mu(f_b \mid D) = 0$ for some $b \in I$, then
+\begin{equation}\label{eq:distal-red}
+\E_{n < N} F(z_n) \prod_{i \in I} f_i(T^{in} x) \longrightarrow 0 \qquad \text{for } \mu\text{-almost every } x \in X.
+\end{equation}
+\end{theorem}
+
+Our proof transplants the selected-law and square framework of~\cite[\S\S 5--7]{GHWXZ26} (used for mixing transformations in~\cite[\S\S 3--6]{Ope26}) to heterogeneous auxiliary systems carrying the source variable $W$. Structurally, Definition~\ref{def:aux-sys}, \eqref{eq:sel-lengths}--\eqref{eq:sel-eval}, Lemmas~\ref{lem:sel-exist}--\ref{lem:sel-cond}, Proposition~\ref{prop:add-indep}, and \S\ref{subsec:extremal-square} parallel~\cite[Definition~5.1, (5.6)--(5.8), Lemma~5.2, Proposition~6.1, and \S\S 7.2--7.4]{GHWXZ26}. Four adaptations enable this weighted extension. First, we carry $W$ inside the conditioning algebra $\mathcal{C}$ in~\cite[Lemma~3.2]{GHWXZ26}. Second, we absorb the deterministic multiplier $F(z_n)$ directly into the bounded rows of~\cite[Proposition~4.1]{GHWXZ26}. Third, inside the residue-averaged square~\eqref{eq:res-square}, we pair an internal row copy of $W$ in $Z$ with an external column copy along $z_{Bn+t}$ while keeping $F \in C(K_W)$ continuous. Fourth, we lower the support threshold from $3 \le k$ in~\cite[(7.7)]{GHWXZ26} to $2 \le k$, because Lemma~\ref{lem:sel-cond}(1) does not kill $W$ paired with two slots, while the square only needs $\mathcal{J} \setminus \{b\} \ne \emptyset$.
+
+\begin{definition}[Heterogeneous auxiliary system]\label{def:aux-sys}
+An \emph{auxiliary system} $(Y, m, S)$ consists of an invertible standard probability-preserving system equipped with a distal factor $(P, S_P)$ and measurable maps $x_\gamma : Y \to X_\gamma$ ($0 \le \gamma \le p$) to ergodic invertible standard systems $(X_\gamma, \mu_\gamma, T_\gamma)$, which need not coincide. Each map $x_\gamma$ satisfies $(x_\gamma)_* m = \mu_\gamma$ and $x_\gamma \circ S = T_\gamma^{q_\gamma} \circ x_\gamma$ for a nonzero integer $q_\gamma$. Each $(X_\gamma, \mu_\gamma, T_\gamma)$ has a distal base $(D_\gamma, \nu_\gamma)$ over which it is relatively weakly mixing (so $D_\gamma$ is automatically its maximal distal factor by relative disjointness~\cite[(2.6)]{GHWXZ26}, matching~\cite[\S\S 4--7]{GHWXZ26}), and the base coordinate $d_\gamma$ of $x_\gamma$ is $P$-measurable. Writing $\mu_{\gamma, d_\gamma}$ for the fiber law and setting
+\[
+\xi_0 := x_0, \qquad \xi_1 := (x_\gamma)_{1 \le \gamma \le p}, \qquad \kappa_0(P) := \mu_{0, d_0}, \qquad \kappa_1(P) := \bigotimes_{\gamma=1}^p \mu_{\gamma, d_\gamma},
+\]
+we require that for some finite constant $C_Y < \infty$,
+\begin{equation}\label{eq:aux-laws}
+\begin{aligned}
+\mathcal{L}_m(\xi_e \mid P) &= \kappa_e(P) && (e = 0, 1), \\
+\mathcal{L}_m(x_0, x_\gamma \mid P) &= \mu_{0, d_0} \otimes \mu_{\gamma, d_\gamma} && (1 \le \gamma \le p), \\
+\mathcal{L}_m(x_0, x_\gamma) &\le C_Y\, (\mu_0 \otimes \mu_\gamma) && (1 \le \gamma \le p).
+\end{aligned}
+\end{equation}
+We call $x_0$ the \emph{initial coordinate} and $x_1, \dots, x_p$ the \emph{additional coordinates} (taking the empty product when $p = 0$). No conditional independence is assumed between $x_0$ and the full tuple $\xi_1$ beyond~\eqref{eq:aux-laws}.
+\end{definition}
+
+Fix an auxiliary system $(Y, m, S)$, a source progression, and measurable integer-valued lengths $L_\ell : X_0 \to \N_{\ge 1}$ satisfying
+\begin{equation}\label{eq:sel-lengths}
+\inf_{X_0} L_\ell \longrightarrow \infty, \qquad \sup_{\ell \ge 1,\; k \ge 0} \#\bigl(L_\ell(X_0) \cap [2^k, 2^{k+1})\bigr) < \infty.
+\end{equation}
+A \emph{selected law} $\lambda$ is any weak-$*$ subsequential limit on $K_W \times Y^I$ of the probability measures
+\begin{equation}\label{eq:sel-measures}
+\lambda_\ell := \int_Y \E_{n < L_\ell(x_0(y))} \delta_{(z_n,\, (S^{in} y)_{i \in I})}\, dm(y).
+\end{equation}
+
+\begin{lemma}[Existence and low marginals of selected laws]\label{lem:sel-exist}
+A subsequential limit $\lambda$ of~\eqref{eq:sel-measures} exists and is invariant under $U \times S_I$, where $S_I((y_i)_{i \in I}) = (S^i y_i)_{i \in I}$. Along its defining subsequence,
+\begin{equation}\label{eq:sel-eval}
+\int F(W) \prod_{i \in I} H_i(y_i)\, d\lambda = \lim_{\ell \to \infty} \int_Y \E_{n < L_\ell(x_0(y))} F(z_n) \prod_{i \in I} H_i(S^{in} y)\, dm(y)
+\end{equation}
+for all $F \in C(K_W)$ and all $H_i \in L^\infty(Y, m)$. The marginal of $W$ is $m_W$, the marginal of $(W, y_i)$ is $m_W \otimes m$ for every $i \in I$, and for all $i \ne j$ in $I$ and $H_i, H_j \in L^\infty(Y, m)$,
+\begin{equation}\label{eq:two-slot}
+\int H_i(y_i) H_j(y_j)\, d\lambda = \int_Y H_i\, \E_m\bigl(H_j \mid \mathcal{I}(S^{j-i})\bigr)\, dm.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Embed $Y$ as a Borel subset of a compact metric space $K_Y$ and pass to a weak-$*$ convergent subsequence on $K_W \times K_Y^I$. By Birkhoff's ergodic theorem for $S^i$ and dominated convergence, the $i$-th slot marginal of $\lambda_\ell$ converges on every bounded measurable test to its integral against $m$. Every slot marginal of $\lambda$ therefore equals $m$ and is concentrated on $Y$. We approximate each bounded measurable $H_i$ in $L^1(m)$ by continuous functions on $K_Y$ with the same uniform bound and telescope, which gives~\eqref{eq:sel-eval} along the same subsequence.
+
+A shift of $n$ by $1$ alters the right-hand side of~\eqref{eq:sel-eval} by at most
+\[
+\frac{2}{\inf L_\ell}\, \|F\|_\infty \prod_{i \in I} \|H_i\|_\infty \longrightarrow 0,
+\]
+so $\lambda$ is $(U \times S_I)$-invariant. Property~(a) of Definition~\ref{def:admissible} identifies the $W$-marginal as $m_W$.
+
+Fix a single slot $i \in I$. By property~(b) for $(Y, m, S^i)$, the averages $\E_{n < N} F(z_n) H_i(S^{in} y)$ converge $m$-a.e. Since $L_\ell(x_0(y)) \ge \inf L_\ell \to \infty$, the averages along $L_\ell(x_0(y))$ share this $m$-a.e.\ limit. By~\eqref{eq:sel-eval}, dominated convergence, and $S$-invariance of $m$,
+\[
+\int F(W) H_i(y_i)\, d\lambda
+= \lim_{N \to \infty} \E_{n < N} F(z_n) \int_Y H_i(S^{in} y)\, dm(y)
+= \left(\int F\, dm_W\right)\left(\int H_i\, dm\right).
+\]
+Hence $(W, y_i)$ has product law $m_W \otimes m$. For two distinct slots $i \ne j$ with no source factor,~\cite[Theorem~1.1]{GHWXZ26} on $(Y, m, S)$ and ergodic decomposition remove the selector $L_\ell(x_0(y))$ in the same way. A change of variables by $S^{in}$ and the mean ergodic theorem for $S^{j-i}$ then give~\eqref{eq:two-slot}.
+\end{proof}
+
+Write $P_i := P(y_i)$, $x_{\gamma, i} := x_\gamma(y_i)$, $d_{\gamma, i} := d_\gamma(y_i)$, and set the joint distal parameter
+\[
+P^* := \bigl(D_W, (P_i)_{i \in I}\bigr),
+\]
+which is distal under $U \times S_I$ as a joining of distal powers. Denote by $\kappa_W(D_W)$ the conditional fiber law of $W$ given $D_W$ under $m_W$.
+
+\begin{lemma}[Conditional one-slot and unweighted two-slot laws]\label{lem:sel-cond}
+Under every selected law $\lambda$:
+\begin{enumerate}
+\item for every $i \in I$ and $e \in \{0, 1\}$, $\mathcal{L}_\lambda(W, \xi_e(y_i) \mid P^*) = \kappa_W(D_W) \otimes \kappa_e(P_i)$;
+\item for all distinct $i, j \in I$ and $e_i, e_j \in \{0, 1\}$, $\mathcal{L}_\lambda(\xi_{e_i}(y_i), \xi_{e_j}(y_j) \mid P^*) = \kappa_{e_i}(P_i) \otimes \kappa_{e_j}(P_j)$;
+\item for all $0 \le \gamma, \delta \le p$ and distinct $i, j \in I$,
+\begin{equation}\label{eq:two-slot-dom}
+\mathcal{L}_\lambda(x_{\gamma, i}, x_{\delta, j}) \le |q_\delta (j - i)|\, (\mu_\gamma \otimes \mu_\delta).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), condition the product marginal $m_W \otimes m$ of $(W, y_i)$ from Lemma~\ref{lem:sel-exist} on $(D_W, P_i)$ to obtain $\kappa_W(D_W) \otimes \kappa_e(P_i)$. Relative disjointness~\cite[(2.6)]{GHWXZ26} then enlarges the conditioning base from $(D_W, P_i)$ to the distal extension $P^*$.
+
+For (2), put $\mathcal{F}_e := \sigma(P, \xi_e)$. By~\eqref{eq:aux-laws} and~\cite[(2.5)]{GHWXZ26}, $\mathcal{F}_e$ is relatively weakly mixing over $P$. Therefore, for every $H \in L^\infty(\mathcal{F}_e)$ and every $a \ne 0$,
+\[
+\E_m\bigl(H \mid \mathcal{I}(S^a)\bigr) = \E_m\bigl(\E_m(H \mid P) \mid \mathcal{I}(S^a)\bigr).
+\]
+By self-adjointness in~\eqref{eq:two-slot}, we replace $H_i \in L^\infty(\mathcal{F}_{e_i})$ and $H_j \in L^\infty(\mathcal{F}_{e_j})$ by their $P$-conditional expectations. This establishes the conditional product law given $(P_i, P_j)$, and relative disjointness enlarges $(P_i, P_j)$ to $P^*$.
+
+For (3), let $H_j = g \circ x_\delta$ with $g \ge 0$ bounded. By ergodicity of $T_\delta$~\cite[(2.7)]{GHWXZ26},
+\[
+\E_m\bigl(H_j \mid \mathcal{I}(S^{j-i})\bigr)
+= \E_{\mu_\delta}\bigl(g \mid \mathcal{I}(T_\delta^{q_\delta(j-i)})\bigr) \circ x_\delta
+\le |q_\delta(j-i)| \int g\, d\mu_\delta.
+\]
+We substitute $H_i = f \circ x_\gamma$ ($f \ge 0$) into~\eqref{eq:two-slot} and apply the monotone class theorem to obtain~\eqref{eq:two-slot-dom}.
+\end{proof}
+
+\subsection{Joint conditional independence of the additional coordinates and \texorpdfstring{$W$}{W}}\label{subsec:add-indep}
+
+\begin{proposition}[All additional coordinates jointly with $W$]\label{prop:add-indep}
+Under every selected law $\lambda$,
+\begin{equation}\label{eq:add-indep}
+\mathcal{L}_\lambda\bigl(W, (\xi_1(y_i))_{i \in I} \mid P^*\bigr) = \kappa_W(D_W) \otimes \bigotimes_{i \in I} \kappa_1(P_i).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Suppose~\eqref{eq:add-indep} fails. Choose a subset $\mathcal{J} \subset \{1, \dots, p\} \times I$ of minimal cardinality for which
+\[
+\mathcal{L}_\lambda\bigl(W, (x_\alpha)_{\alpha \in \mathcal{J}} \mid P^*\bigr)
+\ne \kappa_W(D_W) \otimes \bigotimes_{\alpha \in \mathcal{J}} \mu_{\gamma(\alpha), d_\alpha},
+\]
+where $x_\alpha = x_{\gamma, i}$ for $\alpha = (\gamma, i)$. By Lemma~\ref{lem:sel-cond}(1), $\mathcal{J}$ meets at least two distinct slots in $I$. We expand coordinate tests about their fiber means to obtain a nonzero correlation
+\begin{equation}\label{eq:min-corr}
+\int F(W) \prod_{i \in I} \Phi_i(P_i) \prod_{\alpha \in \mathcal{J}} f_\alpha(x_\alpha)\, d\lambda \ne 0.
+\end{equation}
+Here every $f_\alpha$ is centered over its base $D_\gamma$, $D_W$-tests are absorbed into $F$, and all tests are real with modulus at most $1$. By $L^1(m_W)$-density of $C(K_W)$ in $L^\infty(m_W)$, we may take $F \in C(K_W)$ continuous. Minimality gives the conditional product law for $W$ together with every proper subset of $\mathcal{J}$.
+
+Pick $\alpha = (\gamma, i) \in \mathcal{J}$ and $\beta = (\delta, j) \in \mathcal{J}$ with $i \ne j$. Let $V$ be the factor generated by $P^*$, $W$, and $(x_\tau)_{\tau \in \mathcal{J} \setminus \{\alpha\}}$. By minimality, property~(c), and~\cite[(2.5)]{GHWXZ26}, $V \to P^*$ is relatively weakly mixing. Define the joining operator $(KH)(x_\alpha) := \E_\lambda(H \mid x_\alpha)$ from $L^\infty(V)$ to $L^\infty(X_\gamma, \mu_\gamma)$. Recall from~\cite[(3.1)]{GHWXZ26} that $\mathcal{H}(T_\gamma^{q_\gamma i}, D_\gamma) \subset L^2(\mu_\gamma)$ is the closed subspace of functions orthogonal to $D_\gamma$ whose fiberwise spectral measures under $T_\gamma^{q_\gamma i}$ satisfy the pairwise-joining regularity condition of~\cite[Lemma~3.2]{GHWXZ26}, built on Host's joining theorem~\cite{Hos91} and~\cite[Theorem~1]{Ass00}. We claim that
+\begin{equation}\label{eq:join-op}
+\E_\lambda(H \mid P^*) = 0 \implies KH \in \mathcal{H}(T_\gamma^{q_\gamma i}, D_\gamma) \qquad (H \in L^\infty(V)).
+\end{equation}
+To verify~\eqref{eq:join-op}, we apply~\cite[Lemma~3.2, pp.~9--12]{GHWXZ26} (which allows two distinct extensions) with $A = x_\alpha$ on $(X_\gamma, \mu_\gamma, T_\gamma^{q_\gamma i}) \to D_\gamma$, $B = x_\beta$ on $(X_\delta, \mu_\delta, T_\delta^{q_\delta j}) \to D_\delta$, and conditioning algebra $\mathcal{C} := \sigma(P^*, W, (x_\tau)_{\tau \in \mathcal{J} \setminus \{\alpha, \beta\}})$. Condition~\cite[(3.2)]{GHWXZ26} holds by minimality upon omitting $\alpha$ or $\beta$, including the case $\mathcal{J} = \{\alpha, \beta\}$ via Lemma~\ref{lem:sel-cond}(1). Condition~\cite[(3.3)]{GHWXZ26} holds by the unweighted two-slot law of Lemma~\ref{lem:sel-cond}(2) and the projection of~\eqref{eq:two-slot-dom} onto $D_\gamma \times D_\delta$. Since $\E_\lambda(H \mid d_{\gamma, i}) = 0$, \cite[Lemma~3.2]{GHWXZ26} gives~\eqref{eq:join-op}.
+
+Define $G := F(W) \prod_{l \in I} \Phi_l(P_l) \prod_{\tau \in \mathcal{J} \setminus \{\alpha\}} f_\tau(x_\tau) \in L^\infty(V)$. Since $\beta \in \mathcal{J} \setminus \{\alpha\}$, minimality forces $\E_\lambda(G \mid P^*) = 0$. Meanwhile~\eqref{eq:min-corr} gives $\int f_\alpha KG\, d\mu_\gamma \ne 0$, so $\|KG\|_{L^2(\mu_\gamma)}^2 > 0$. We replace $f_\alpha$ by $KG$ to get $\int (KG)(x_\alpha) G\, d\lambda = \|KG\|_2^2 > 0$.
+
+Evaluate this integral using~\eqref{eq:sel-eval}. On $Y$, write $x = x_\gamma(y)$, $w = (x_\eta(y))_{\eta \ge 1,\, \eta \ne \gamma}$, and $\zeta = P(y)$. At index $n$, the summand factors as $u_n(x) v_n(\zeta, w)$, where
+\[
+u_n(x) := (KG)(T_\gamma^{q_\gamma i n} x) \prod_{\substack{(\gamma, l) \in \mathcal{J} \\ l \ne i}} f_{\gamma, l}(T_\gamma^{q_\gamma l n} x), \qquad
+v_n(\zeta, w) := F(z_n) \prod_{l \in I} \Phi_l(S_P^{ln} \zeta) \prod_{\substack{(\eta, l) \in \mathcal{J} \\ \eta \ne \gamma}} f_{\eta, l}(T_\eta^{q_\eta l n} w_\eta).
+\]
+Here $F(z_n)$ is a deterministic scalar bounded by $1$ depending only on $n$, and all exponents $q_\gamma l$ in $u_n$ are distinct and nonzero. Set $s := \#\{l \in I \setminus \{i\} : (\gamma, l) \in \mathcal{J}\}$, put $r_N := \lceil (1 + \log N)^2 \rceil$, and define
+\[
+C_N(d) := \max_{a \in [-1, 1]^{r_N \times N}} \int_{X_\gamma} \max_{1 \le r \le r_N} \bigl|\E_{n < N} a_{rn} u_n(x)\bigr|\, d\mu_{\gamma, d}(x).
+\]
+Because the fiber integral depends continuously on the matrix $a \in [-1, 1]^{r_N \times N}$, the maximum coincides with a countable supremum over rational matrices, so $d \mapsto C_N(d)$ is Borel measurable. By~\eqref{eq:join-op} and~\cite[Proposition~4.1, pp.~12--13]{GHWXZ26} applied to $(X_\gamma, \mu_\gamma, T_\gamma)$ with $s$ auxiliary distinct nonzero speeds (noting $r_N^{2^s} = o(N)$ and arbitrary rows $a_{rn} \in [-1, 1]$), we obtain $\int_{D_\gamma} C_N\, d\nu_\gamma \to 0$ as $N \to \infty$.
+
+Fix $\ell$ and $N \in L_\ell(X_0)$. Put $E_N := \{L_\ell(x_0) = N\}$ and $p_N := \E_m(\1_{E_N} \mid P)$. By~\eqref{eq:aux-laws}, $x$ and $w$ are conditionally independent given $\zeta$, and $\E_m(\1_{E_N} \mid P, x) = p_N$. Adjoin $r_N$ conditionally independent copies $w^{(1)}, \dots, w^{(r_N)}$ of $w$ given $\zeta$, independent of $y$ given $\zeta$. Put $w^{(0)} := w$, $H_r := |\E_{n < N} u_n(x) v_n(\zeta, w^{(r)})| \in [0, 1]$, and $M_N := \max_{1 \le r \le r_N} H_r$. Then
+\[
+\1_{E_N} H_0 \le \1_{E_N} M_N + (H_0 - M_N)_+.
+\]
+Conditioned on $\zeta$ and $w^{(1)}, \dots, w^{(r_N)}$, the rows $a_{rn} := v_n(\zeta, w^{(r)}) \in [-1, 1]$ are admissible in $C_N(d_\gamma)$, with the deterministic factor $F(z_n)$ untouched by resampling; hence $\E(\1_{E_N} M_N \mid P) \le p_N C_N(d_\gamma)$. Conditioned on $(P, x)$, the variables $H_0, \dots, H_{r_N} \in [0, 1]$ are i.i.d., so at most one can strictly exceed the maximum of all others, giving $\E((H_0 - M_N)_+ \mid P, x) \le (r_N + 1)^{-1}$. We integrate over $Y$ and use $\mathcal{L}_m(x_0, x_\gamma) \le C_Y(\mu_0 \otimes \mu_\gamma)$ from~\eqref{eq:aux-laws} to get
+\[
+\int_Y p_N C_N(d_\gamma)\, dm = \int_{E_N} C_N(d_\gamma)\, dm \le C_Y m(E_N) \int_{D_\gamma} C_N\, d\nu_\gamma.
+\]
+We sum over $N \in L_\ell(X_0)$ and apply~\eqref{eq:sel-lengths}:
+\[
+\int_Y \bigl|\E_{n < L_\ell(x_0(y))} u_n(x) v_n(\zeta, w)\bigr|\, dm(y)
+\le C_Y \sup_{N \ge \inf L_\ell} \int_{D_\gamma} C_N\, d\nu_\gamma + \sum_{N \in L_\ell(X_0)} \frac{1}{r_N + 1} \longrightarrow 0
+\]
+as $\ell \to \infty$, contradicting $\|KG\|_2^2 > 0$.
+\end{proof}
+
+\subsection{Extremal correlation and the residue-averaged square}\label{subsec:extremal-square}
+
+\begin{proof}[Proof of Theorem~\ref{thm:distal-red}]
+Assume~\eqref{eq:distal-red} fails. By scaling, passing to real parts, and changing one sign if needed, assume $\|F\|_\infty, \|f_i\|_\infty \le 1$ and $\limsup_{N \to \infty} A_N(x) > 2\eta$ on a set $E \subset X$ with $\mu(E) > 0$ and $\eta > 0$, where $A_N(x) := \E_{n < N} F(z_n) \prod_{i \in I} f_i(T^{in} x)$. Notice that $\lim_{N \to \infty} \|A_N\|_{L^2(\mu)} = 0$: this follows from Proposition~\ref{prop:l2-unif}(2) below (which is independent of Theorem~\ref{thm:distal-red}) because $Z_\infty(T) \subseteq D$ implies $\|f_b\|_{U^{|I|+1}(T)} = 0$.
+
+Fix an integer $M_0 > 4/\eta$ and set $\mathcal{M} := \{\lfloor 2^k(1 + j/M_0) \rfloor : k \ge 0,\; 0 \le j < M_0\}$. Rounding $N$ down to $\mathcal{M}$ changes $A_N$ by at most $2/M_0 + 2/N < \eta$ for large $N$. Define measurable selectors $L_\ell : X \to \N_{\ge 1}$ by taking $L_\ell(x)$ to be the least $N \in \mathcal{M}$ with $N \ge 2^\ell$ and $A_N(x) > \eta$ when $x \in E$, and $L_\ell(x) := 2^\ell$ when $x \notin E$. Condition~\eqref{eq:sel-lengths} holds with at most $M_0$ lengths per dyadic band. Consider the trivial auxiliary system $(Y, m, S) = (X, \mu, T)$ with $x_0 = \id_X$, $q_0 = 1$, $P = D$, and $p = 0$. The integral over $E^c$ vanishes because $\|A_{2^\ell}\|_2 \to 0$, so~\eqref{eq:sel-eval} supplies a selected law with $\int F(W) \prod_{i \in I} f_i(y_i)\, d\lambda \ge \eta \mu(E) > 0$.
+
+Keep $I$ fixed and let $(Y, m, S)$ range over all auxiliary systems, all progressions of the admissible source orbit, all selectors satisfying~\eqref{eq:sel-lengths}, and all selected laws $\lambda$. Consider all nonzero correlations
+\begin{equation}\label{eq:ext-corr}
+\int F(W) \prod_{i \in I} F_i(y_i)\, d\lambda \ne 0
+\end{equation}
+with continuous real $F \in C(K_W)$ and bounded real measurable slot tests $F_i$ satisfying, for some nonempty $\mathcal{J} \subseteq I$ and role map $e : \mathcal{J} \to \{0, 1\}$,
+\[
+F_i \in L^\infty(P, \xi_{e_i}), \quad \E_m(F_i \mid P) = 0 \quad (i \in \mathcal{J}), \qquad F_i \in L^\infty(P) \quad (i \notin \mathcal{J}).
+\]
+Expanding $f_i = f_i^D + (f_i - f_i^D)$ in the initial example yields such a correlation since $f_b^D = 0$. Pick an extremizer in~\eqref{eq:ext-corr} that first minimizes $k := \#\mathcal{J}$ and then maximizes $r := \sum_{i \in \mathcal{J}} e_i$. By Lemma~\ref{lem:sel-cond}(1) and Proposition~\ref{prop:add-indep},
+\begin{equation}\label{eq:kr-bounds}
+2 \le k \le \#I, \qquad 0 \le r < k,
+\end{equation}
+which is already a contradiction if $\#I = 1$.
+
+For every selected law in this class, every $A \subseteq I$, and every role map $e' : A \to \{0, 1\}$ with either $\#A < k$, or $\#A = k$ and $\sum_{i \in A} e'_i > r$, we have
+\begin{equation}\label{eq:ext-indep}
+\mathcal{L}_\lambda\bigl(W, (\xi_{e'_i}(y_i))_{i \in A} \mid P^*\bigr) = \kappa_W(D_W) \otimes \bigotimes_{i \in A} \kappa_{e'_i}(P_i).
+\end{equation}
+Indeed, expanding bounded slot tests around their fiber means and multiplying by bounded slot-parameter tests and continuous $F \in C(K_W)$ kills every term with at least one centered slot by extremality. Because $C(K_W)$ is $L^1(m_W)$-dense in $L^\infty(m_W)$ (capturing all measurable $D_W$-multipliers too), product tests determine~\eqref{eq:ext-indep} while keeping $F \in C(K_W)$ continuous in~\eqref{eq:ext-corr}.
+
+Fix an extremizer and pick $b \in \mathcal{J}$ with $e_b = 0$ (possible since $r < k$). Set $B := |b| \ge 1$ and $\epsilon := \sgn(b) \in \{1, -1\}$. Define the new system
+\[
+Z := K_W \times Y^I, \qquad m_Z := \lambda, \qquad R := (U \times S_I)^\epsilon,
+\]
+with coordinate projections $\rho_i(w, (y_j)) := y_i$ and $\rho_W(w, (y_j)) := w$. Notice $\rho_b \circ R = S^B \circ \rho_b$. Equip $Z$ with distal base $P_Z := P^*$, initial coordinate $\xi_0^Z := x_0 \circ \rho_b$, and additional list
+\begin{equation}\label{eq:new-aux}
+\xi_1^Z := \bigl(\xi_1 \circ \rho_b,\; (\xi_{e_j} \circ \rho_j)_{j \in \mathcal{J} \setminus \{b\}},\; \rho_W\bigr),
+\end{equation}
+listing each individual coordinate of $\rho_W$ separately. We check that $(Z, m_Z, R)$ is a heterogeneous auxiliary system in the sense of Definition~\ref{def:aux-sys}:
+\begin{itemize}
+\item Each old coordinate $x_\gamma \circ \rho_j$ evolves by $T_\gamma^{\epsilon j q_\gamma}$, and each coordinate of $\rho_W$ is ergodic for its own step by property~(c) and evolves by its $\epsilon$-th power.
+\item The full additional law $\mathcal{L}_{m_Z}(\xi_1^Z \mid P^*)$ is the required conditional product by~\eqref{eq:ext-indep} applied to $A = \mathcal{J}$ with $e'_b = 1$ and $e'_j = e_j$ ($j \in \mathcal{J} \setminus \{b\}$), which has $\sum_{j \in \mathcal{J}} e'_j = r + 1 > r$.
+\item Conditional independence over $P^*$ between $x_0 \circ \rho_b$ and each individual additional coordinate holds off $b$ by Lemma~\ref{lem:sel-cond}(2), at $b$ by~\eqref{eq:aux-laws} enlarged from $P_b$ to $P^*$ via relative disjointness, and for each coordinate of $\rho_W$ by Lemma~\ref{lem:sel-cond}(1).
+\item Unconditional domination in~\eqref{eq:aux-laws} holds with constant $C_Y$ at $b$, with $|q_\gamma(j - b)|$ off $b$ by~\eqref{eq:two-slot-dom}, and with constant $1$ for each coordinate of $\rho_W$ by Lemma~\ref{lem:sel-exist} (since $(W, y_b)$ has exact product law $m_W \otimes m$). Every step holds verbatim for $k = 2$ as well as $k \ge 3$.
+\end{itemize}
+
+Now set
+\[
+Q(z) := F(\rho_W z) \prod_{j \in I \setminus \{b\}} F_j(\rho_j z), \qquad
+g \circ \rho_b := \E_{m_Z}(Q \mid \rho_b), \qquad
+Q_t := Q \circ (U \times S_I)^t \quad (0 \le t < B).
+\]
+By~\eqref{eq:ext-corr}, we have $\int_Y F_b g\, dm = \int_Z F_b(\rho_b z) Q(z)\, dm_Z(z) \ne 0$, so $\|g\|_{L^2(m)} > 0$. By~\eqref{eq:new-aux}, $Q$ is measurable with respect to $(P^*, \xi_1^Z)$. Since $\mathcal{J} \setminus \{b\} \ne \emptyset$ (as $k \ge 2$), \eqref{eq:ext-indep} gives $\E_{m_Z}(Q \mid P^*) = 0$, and equivariance gives the same for each $Q_t$.
+
+Put $M_\ell := \lfloor L_\ell / B \rfloor$ at the initial coordinate $x_0 \circ \rho_b$. After omitting finitely many terms, $M_\ell$ satisfies~\eqref{eq:sel-lengths} because $[B 2^k, B 2^{k+1})$ meets at most two dyadic bands. For each residue $0 \le t < B$, pair $Z$ with the shifted progression $z_{Bn + t}$, which remains admissible by Definition~\ref{def:admissible}. Extract all $B$ selected laws $\lambda_t$ on $K_W \times Z^I$ along one common subsequence of the subsequence defining $\lambda$. Let $w'$ be the new external source variable and $(Z_i)_{i \in I}$ the new states. We claim that
+\begin{equation}\label{eq:res-square}
+\frac{1}{B} \sum_{t=0}^{B-1} \int F(w')\, Q_t(Z_b) \prod_{i \in I \setminus \{b\}} F_i(S^{it} \rho_b Z_i)\, d\lambda_t = \|g\|_{L^2(m)}^2 > 0.
+\end{equation}
+Because $F \in C(K_W)$ is continuous,~\eqref{eq:sel-eval} evaluates every integral on the left-hand side of~\eqref{eq:res-square} directly with no $L^1$ approximation. For $z \in Z$ with $y = \rho_b z$ and $Z_i = R^{in} z$, we have $\rho_b Z_i = S^{Bin} y$, so the external and off-$b$ factors equal
+\[
+F(z_{Bn + t}) \prod_{i \in I \setminus \{b\}} F_i\bigl(S^{i(Bn + t)} y\bigr),
+\]
+which is $\rho_b$-measurable and deterministic in $z_{Bn+t}$. Since $(U \times S_I)^t R^{bn} = R^{bn + \epsilon t}$, $\rho_b R^v = S^{Bv} \rho_b$, $B b = \epsilon B^2$, and $B \epsilon = b$, equivariance yields
+\[
+\E_{m_Z}\bigl(Q_t(R^{bn} z) \mid \rho_b\bigr) = g\bigl(S^{B(bn + \epsilon t)} y\bigr) = g\bigl(S^{b(Bn + t)} y\bigr).
+\]
+
+We condition inside the finite average and sum over $0 \le t < B$ to concatenate $u = Bn + t \in \{0, \dots, B M_\ell(x_0(y)) - 1\}$:
+\begin{align*}
+&\frac{1}{B} \sum_{t=0}^{B-1} \int_Z \E_{n < M_\ell(x_0(\rho_b z))} F(z_{Bn+t})\, Q_t(R^{bn} z) \prod_{i \ne b} F_i(S^{it} \rho_b R^{in} z)\, dm_Z(z) \\
+&\qquad = \int_Y \E_{u < B M_\ell(x_0(y))} F(z_u)\, g(S^{bu} y) \prod_{i \ne b} F_i(S^{iu} y)\, dm(y).
+\end{align*}
+Since $0 \le L_\ell - B M_\ell < B$, replacing $B M_\ell$ by $L_\ell$ changes the integral by $O(B / \inf L_\ell) \to 0$. We let $\ell \to \infty$ and apply~\eqref{eq:sel-eval} for $\lambda$ to get $\int_Z Q(z) g(\rho_b z)\, dm_Z(z) = \|g\|_{L^2(m)}^2$. This proves~\eqref{eq:res-square}.
+
+Pick a residue $t \in \{0, \dots, B-1\}$ whose integral in~\eqref{eq:res-square} is nonzero. For every $i \in I \setminus \{b\}$, the test $\widetilde{F}_i(z) := F_i(S^{it} \rho_b z)$ depends on $(P^*, \xi_{e_i}^Z)$ for $i \in \mathcal{J} \setminus \{b\}$ (via $\xi_0^Z = x_0 \circ \rho_b$ when $e_i = 0$ and $\xi_1 \circ \rho_b \subset \xi_1^Z$ when $e_i = 1$) and on $P^*$ alone for $i \notin \mathcal{J}$. By Lemma~\ref{lem:sel-cond}(1) and equivariance, $\E_{m_Z}(\widetilde{F}_i \mid P^*) = \E_m(F_i \mid P)(S_P^{it} P_b) = 0$ for every $i \in \mathcal{J} \setminus \{b\}$. At slot $b$, the test $\widetilde{F}_b := Q_t$ depends on $(P^*, \xi_1^Z)$ (role $1$) and satisfies $\E_{m_Z}(\widetilde{F}_b \mid P^*) = 0$. This constructs a nonzero correlation in~\eqref{eq:ext-corr} with $k$ centered slots and $r + 1$ additional roles, contradicting extremality.
+\end{proof}
+
+\section{Uniformity bounds and weighted convergence on distal targets}\label{sec:distal-targets}
+
+\subsection{Sharp arbitrary-weight \texorpdfstring{$L^2$}{L2} uniformity bounds}\label{subsec:l2-unif}
+
+For any (not necessarily ergodic) invertible standard probability-preserving system $(Y, \mathcal{C}, \nu, S)$, recall the Gowers--Host--Kra uniformity seminorms $\|g\|_{U^l(Y,\nu,S)}$~\cite[\S\S 3--4]{HK05}, \cite[\S 2.2, (5)--(9)]{CFH11} (extended to complex functions with the alternating-conjugation convention of~\cite[(11)]{HK05} and~\cite[\S 3.2.2]{HK09}) and the modified seminorms $\|g\|_{U^l(Y,\nu,S,c)}$ ($l \ge 1$, $c \in \Z \setminus \{0\}$) of~\cite[Definition~2.1]{ZK18} with the same complex convention:
+\begin{equation}\label{eq:hk-seminorm}
+\begin{aligned}
+\|g\|_{U^1(Y,\nu,S,c)} &:= \|\E_\nu(g \mid \mathcal{I}(S^c))\|_{L^2(\nu)}, \\
+\|g\|_{U^{l+1}(Y,\nu,S,c)}^{2^{l+1}} &:= \limsup_{H \to \infty} \frac{1}{2H+1} \sum_{h=-H}^H \|(g \circ S^h)\overline{g}\|_{U^l(Y,\nu,S,c)}^{2^l}.
+\end{aligned}
+\end{equation}
+Here $\|g\|_{U^l(Y,\nu,S)} := \|g\|_{U^l(Y,\nu,S,1)}$ (with $\|g\|_{U^l(Y,\nu,S,-c)} = \|g\|_{U^l(Y,\nu,S,c)}$ because $\mathcal{I}(S^{-c}) = \mathcal{I}(S^c)$); when $c = 1$, the limit exists in~\eqref{eq:hk-seminorm} by~\cite[(5)--(6)]{CFH11}. By~\cite[Lemma~4.3]{HK05} and~\cite[(10)]{CFH11}, for every integer $k \ge 0$ and every $g \in L^\infty(Y, \nu)$ on a standard invertible system (with $Z_0(Y, S) = \mathcal{I}(S)$),
+\begin{equation}\label{eq:hk-char}
+\|g\|_{U^{k+1}(Y,\nu,S)} = 0 \iff \E_\nu\bigl(g \mid Z_k(Y, S)\bigr) = 0.
+\end{equation}
+
+\begin{proposition}[Sharp double-copy and arbitrary-weight $L^2$ uniformity bounds]\label{prop:l2-unif}
+Let $(Y, \mathcal{C}, \nu, S)$ be any (not necessarily ergodic) standard invertible probability-preserving system, let $K \ge 1$, let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be pairwise distinct nonzero integers, and let $g_1, \dots, g_K \in L^\infty(Y, \nu)$ satisfy $\|g_i\|_\infty \le 1$.
+\begin{enumerate}
+\item There exists $C_1 = C_1(b_1, \dots, b_K) > 0$ such that for every $j \in \{1, \dots, K\}$,
+\begin{equation}\label{eq:l2-double}
+\limsup_{N \to \infty} \E_{n < N} \left| \int_Y \prod_{i=1}^K g_i(S^{b_i n} y)\, d\nu(y) \right|^2 \le C_1 \, \|g_j\|_{U^K(Y, \nu, S)}^2.
+\end{equation}
+\item There exists $C_2 = C_2(b_1, \dots, b_K) > 0$ such that for every scalar sequence $(w_n)_{n \ge 0} \subset \C$ with $\sup_n |w_n| \le 1$ and every $j \in \{1, \dots, K\}$,
+\begin{equation}\label{eq:l2-weighted}
+\limsup_{N \to \infty} \left\| \E_{n < N} w_n \prod_{i=1}^K (g_i \circ S^{b_i n}) \right\|_{L^2(\nu)} \le C_2 \, \|g_j\|_{U^{K+1}(Y, \nu, S)}.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), when $K = 1$, $S$-invariance gives
+\[
+\left|\int_Y g_1(S^{b_1 n} y)\, d\nu\right|^2 = \left|\int_Y \E_\nu\bigl(g_1 \mid \mathcal{I}(S)\bigr)\, d\nu\right|^2 \le \|g_1\|_{U^1(S)}^2.
+\]
+Suppose now $K \ge 2$, fix $j \in \{1, \dots, K\}$, and pick $i_0 \in \{1, \dots, K\} \setminus \{j\}$. A shift by $S^{-b_{i_0} n}$ gives $\int_Y \prod_{i=1}^K g_i(S^{b_i n} y)\, d\nu = \int_Y g_{i_0}(y) \prod_{i \ne i_0} g_i(S^{(b_i - b_{i_0})n} y)\, d\nu$. We square on $(Y \times Y, \nu \otimes \nu, S \times S)$ with $G_i := g_i \otimes \overline{g_i}$ and apply Cauchy--Schwarz:
+\[
+\E_{n < N} \left| \int_Y \prod_{i=1}^K g_i(S^{b_i n} y)\, d\nu \right|^2
+\le \left\| \E_{n < N} \prod_{i \ne i_0} (S \times S)^{(b_i - b_{i_0})n} G_i \right\|_{L^2(\nu \otimes \nu)}.
+\]
+The $K - 1 \ge 1$ speeds $b_i - b_{i_0}$ ($i \ne i_0$) are pairwise distinct and nonzero, with $j \ne i_0$. Expand each $G_i$ into $4$ real-valued tensor products $u_i \otimes v_i$ ($u_i, v_i \in \{\RePart g_i, \ImPart g_i\}$), and apply~\cite[Lemma~2.4]{ZK18} on $(Y \times Y, \nu \otimes \nu, S \times S)$ along $\{0, \dots, N-1\}$. Set $c := |b_j - b_{i_0}|$ if $K = 2$, and $c := |b_j - b_{i_1}|$ for any $i_1 \notin \{i_0, j\}$ if $K \ge 3$; this bounds the $\limsup$ of each real term by a constant times $\|u_j \otimes v_j\|_{U^{K-1}(S \times S, c)}$. By~\cite[Lemma~2.6, p.~4]{ZK18} with $l = K - 1 \ge 1$ and $a = b = 1$,
+\[
+\|u_j \otimes v_j\|_{U^{K-1}(S \times S, c)}
+\le c^{2^{-(K-1)}} \|u_j\|_{U^K(S)} \|v_j\|_{U^K(S)}
+\le c^{2^{-(K-1)}} \|g_j\|_{U^K(S)}^2,
+\]
+by subadditivity of $\|\cdot\|_{U^K}$ and $\|\overline{g_j}\|_{U^K} = \|g_j\|_{U^K}$. We sum the $4^{K-1}$ terms to obtain~\eqref{eq:l2-double}.
+
+For (2), set $u_n := \prod_{i=1}^K (g_i \circ S^{b_i n})$ and $A_N := \E_{n < N} w_n u_n$. For any fixed integer $H \ge 1$, the Hilbert-space van der Corput inequality in $L^2(\nu)$ yields
+\[
+\limsup_{N \to \infty} \|A_N\|_{L^2(\nu)}^2
+\le \frac{1}{H} + \frac{2}{H} \sum_{h=1}^{H-1} \left(1 - \frac{h}{H}\right) \limsup_{N \to \infty} \left| \E_{n < N} w_{n+h}\overline{w_n} \int_Y \prod_{i=1}^K g_{i,h}(S^{b_i n} y)\, d\nu(y) \right|,
+\]
+where $g_{i,h} := (g_i \circ S^{b_i h})\overline{g_i}$. Since $|w_{n+h}\overline{w_n}| \le 1$, Cauchy--Schwarz in $n$ and Part~(1) bound the $h$-th $\limsup$ by $C_1^{1/2} \|(g_j \circ S^{b_j h})\overline{g_j}\|_{U^K(S)}$. Enlarge the nonnegative sum over $m = b_j h$ ($1 \le h < H$) to all $|m| \le |b_j| H$ and apply H\"older's inequality with exponent $2^K$:
+\[
+\limsup_{N \to \infty} \|A_N\|_{L^2(\nu)}^2
+\le \frac{1}{H} + 2 C_1^{1/2}(2|b_j| + 1) \left(\frac{1}{2|b_j|H + 1} \sum_{m=-|b_j|H}^{|b_j|H} \|(g_j \circ S^m)\overline{g_j}\|_{U^K(S)}^{2^K}\right)^{2^{-K}}.
+\]
+As $H \to \infty$,~\eqref{eq:hk-seminorm} gives $\limsup_N \|A_N\|_2^2 \le 2 C_1^{1/2}(2|b_j| + 1)\|g_j\|_{U^{K+1}(S)}^2$, which proves~\eqref{eq:l2-weighted}.
+\end{proof}
+
+\subsection{Transfinite distal induction over \texorpdfstring{$Z_\infty$}{Z\_infty}}\label{subsec:distal-ind}
+
+As in~\cite[\S 2.3]{GHWXZ26}, an extension $(Y, \nu, S) \to (A, \nu_A, S)$ of standard probability-preserving systems is \emph{compact} when $L^2(Y, \nu)$ is the closed linear span of closed $S$-invariant $L^\infty(A)$-submodules of finite fiber rank. A system $(Y, \nu, S)$ is \emph{distal} when it arises from the trivial factor through a countable transfinite tower of compact extensions, taking joins at limit ordinals. Appendix~\ref{app:distal-towers} gives self-contained proofs of the three Furstenberg--Zimmer lemmas used below: existence of the maximal distal factor $D(Y, S)$ (Lemma~\ref{lem:fz-dichotomy}), the relativized distal tower over $Z_\infty(Y, S)$ (Lemma~\ref{lem:rel-tower}), and bounded fiberwise orthonormal bases preserving $Z_\infty$-orthogonality (Lemma~\ref{lem:fiber-basis}).
+
+Throughout \S\ref{subsec:distal-ind}, let $(K_W, U, z_0)$ be a compact metric homeomorphism orbit $z_n = U^n z_0$ satisfying Property~(a) of Definition~\ref{def:admissible} on the base progression ($d = 1, t = 0$): for every $F \in C(K_W)$ and every nilsequence $(u_n)$, the limit $\lim_{N \to \infty} \E_{n < N} F(z_n) u_n$ exists.
+
+\begin{proposition}[Base stage $Z_\infty$]\label{prop:base-zinf}
+Let $(Y, \mathcal{C}, \nu, S)$ be an ergodic invertible standard system, let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be distinct nonzero integers, and let $F \in C(K_W)$. For all $g_1, \dots, g_K \in L^\infty(Z_\infty(Y, S))$, the averages $\E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)$ converge for $\nu$-a.e.\ $y \in Y$.
+\end{proposition}
+
+\begin{proof}
+Rescale so that $\|F\|_\infty, \|g_i\|_\infty \le 1$. Since $Z_\infty = \bigvee_{k=1}^\infty Z_k$ and each $Z_k$ is an inverse limit of $k$-step nilsystems~\cite[Theorem~10.1]{HK05}, for each integer $r \ge 1$ choose a finite-step ergodic nilsystem factor $\pi_r : (Y, S) \to (G_r/\Gamma_r, T_r)$ with $T_r(x\Gamma_r) = \tau_r x\Gamma_r$ and continuous functions $\psi_1^{(r)}, \dots, \psi_K^{(r)} \in C(G_r/\Gamma_r)$ satisfying $\|\psi_i^{(r)}\|_\infty \le 1$ and $\|g_i - \psi_i^{(r)} \circ \pi_r\|_{L^1(\nu)} < 2^{-r}$. For each $r \ge 1$, let $Y_r \subseteq Y$ be the $S$-invariant $\nu$-conull set on which $\pi_r(Sy) = T_r \pi_r(y)$. For every $y \in \bigcap_{r \ge 1} Y_r$ and every $r \ge 1$, the product
+\[
+u_n^{(r)}(y) := \prod_{i=1}^K \psi_i^{(r)}\bigl(T_r^{b_i n} \pi_r(y)\bigr)
+\]
+is a nilsequence on the product nilmanifold $(G_r/\Gamma_r)^K$ driven by $(\tau_r^{b_1}, \dots, \tau_r^{b_K}) \in G_r^K$, valid for positive and negative $b_i$. By Property~(a), $\E_{n < N} F(z_n) u_n^{(r)}(y)$ converges for every $y \in \bigcap_{r \ge 1} Y_r$ and $r \ge 1$. Put $h_i^{(r)} := |g_i - \psi_i^{(r)} \circ \pi_r|$. By telescoping and Birkhoff's theorem for $S^{b_i}$, on a single $\nu$-conull set we have
+\[
+\limsup_{M, N \to \infty} \left|\E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y) - \E_{n < M} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)\right|
+\le 2 \sum_{i=1}^K \E_\nu\bigl(h_i^{(r)} \mid \mathcal{I}(S^{b_i})\bigr)(y).
+\]
+By summability of $\|h_i^{(r)}\|_{L^1(\nu)}$ and Beppo Levi's theorem, the right-hand side tends to $0$ as $r \to \infty$ for $\nu$-a.e.\ $y$.
+\end{proof}
+
+\begin{proposition}[Compact-extension step via tensor van der Corput]\label{prop:compact-step}
+Let $\pi : (Y, \mathcal{C}, \nu, S) \to (A, \mathcal{A}, \nu_A, S)$ be a compact extension of ergodic invertible standard systems with $Z_\infty(Y, S) \subseteq A$, and let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be pairwise distinct. Assume that for every $G \in C(K_W)$ and all $h_1, \dots, h_K \in L^\infty(A, \nu_A)$, the averages $\E_{n < N} G(z_n) \prod_{i=1}^K h_i(S^{b_i n} a)$ converge for $\nu_A$-a.e.\ $a \in A$. Then:
+\begin{enumerate}
+\item for every $F \in C(K_W)$ and all $g_1, \dots, g_K \in L^\infty(Y, \nu)$ with $\E_\nu(g_j \mid Z_\infty(Y, S)) = 0$ for some $j$,
+\begin{equation}\label{eq:compact-vanish}
+\lim_{N \to \infty} \E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y) = 0 \qquad \text{for } \nu\text{-a.e.\ } y \in Y;
+\end{equation}
+\item for every $F \in C(K_W)$ and all $g_1, \dots, g_K \in L^\infty(Y, \nu)$, the averages $\E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)$ converge for $\nu$-a.e.\ $y \in Y$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(2) follows from Part~(1) and the inductive hypothesis on $A$ upon splitting each $g_i = \E(g_i \mid Z_\infty) + (g_i - \E(g_i \mid Z_\infty))$ and expanding into $2^K$ terms, since $Z_\infty \subseteq A$.
+
+To prove Part~(1), fix $F \in C(K_W)$ with $\|F\|_\infty \le 1$ and write $w_n := F(z_n)$.
+
+\emph{Finite-rank module case.}
+Suppose first that every $g_i$ lies in a closed finite-rank $S$-invariant $L^\infty(A)$-submodule $\mathcal{M}_i \subset L^2(Y, \nu)$. Rescale so that $\|g_i\|_\infty \le 1$ and $\E(g_j \mid Z_\infty) = 0$. If any $\mathcal{M}_i = \{0\}$, \eqref{eq:compact-vanish} is immediate. Otherwise let $d_i \ge 1$ and $e_{i, 1}, \dots, e_{i, d_i} \in \mathcal{M}_i$ be the fiberwise orthonormal basis from Lemma~\ref{lem:fiber-basis}(1) satisfying $\sum_{r=1}^{d_i} |e_{i,r}(y)|^2 = d_i$ $\nu$-a.e. By $S$-invariance of $\mathcal{M}_i$,
+\begin{equation}\label{eq:module-expand}
+g_i(S^{b_i n} y) = \sum_{r=1}^{d_i} v_{i, n, r}(\pi(y))\, e_{i, r}(y) \qquad \nu\text{-a.e.},
+\end{equation}
+where $v_{i, n}(a) := (\E((g_i \circ S^{b_i n})\overline{e_{i, r}} \mid A)(a))_{r=1}^{d_i} \in \C^{d_i}$ obeys $\|v_{i, n}(a)\|_{\C^{d_i}} \le 1$ and the exact descent identity
+\begin{equation}\label{eq:descent-ip}
+\langle v_{i, n+h}(a), v_{i, n+k}(a) \rangle_{\C^{d_i}}
+= \E\bigl((g_i \circ S^{b_i(n+h)})\overline{(g_i \circ S^{b_i(n+k)})} \mid A\bigr)(a)
+= \phi_{i, h-k}\bigl(S^{b_i(n+k)} a\bigr),
+\end{equation}
+with $\phi_{i, \ell} := \E((g_i \circ S^{b_i \ell})\overline{g_i} \mid A) \in L^\infty(A, \nu_A)$ and $\|\phi_{i, \ell}\|_\infty \le 1$.
+
+In the finite-dimensional Hilbert space $\mathcal{H} := \bigotimes_{i=1}^K \C^{d_i}$ of dimension $d_\otimes := \prod_{i=1}^K d_i$, put $e_i(y) := (e_{i, r}(y))_{r=1}^{d_i} \in \C^{d_i}$ and define $V_n(a) := w_n \bigotimes_{i=1}^K v_{i, n}(a) \in \mathcal{H}$, so $\|V_n(a)\|_{\mathcal{H}} \le 1$. By~\eqref{eq:unitary-norm}, \eqref{eq:module-expand}, and Cauchy--Schwarz, for $\nu$-a.e.\ $y \in Y$ (with $a = \pi(y)$),
+\begin{equation}\label{eq:tensor-cs}
+\left|\E_{n < N} w_n \prod_{i=1}^K g_i(S^{b_i n} y)\right|
+= \left|\Bigl\langle \E_{n < N} V_n(a),\; \bigotimes_{i=1}^K \overline{e_i(y)} \Bigr\rangle_{\mathcal{H}}\right|
+\le \sqrt{d_\otimes}\, \bigl\|\E_{n < N} V_n(a)\bigr\|_{\mathcal{H}}.
+\end{equation}
+Fix an integer $H \ge 1$. For $\nu_A$-a.e.\ $a \in A$, block van der Corput differencing (triangle and Jensen inequalities in $\mathcal{H}$) together with~\eqref{eq:descent-ip} gives
+\begin{equation}\label{eq:block-vdc}
+\begin{aligned}
+\limsup_{N \to \infty} \bigl\|\E_{n < N} V_n(a)\bigr\|_{\mathcal{H}}^2
+&\le \limsup_{N \to \infty} \E_{n < N} \left\|\frac{1}{H}\sum_{h=0}^{H-1} V_{n+h}(a)\right\|_{\mathcal{H}}^2 \\
+&= \limsup_{N \to \infty} \frac{1}{H^2} \sum_{h, k = 0}^{H-1} \E_{n < N} G_{h,k}(z_n) \prod_{i=1}^K (\phi_{i, h-k} \circ S^{b_i k})(S^{b_i n} a),
+\end{aligned}
+\end{equation}
+where $G_{h, k} := (F \circ U^h)(\overline{F \circ U^k}) \in C(K_W)$ is a continuous test on the same orbit $(K_W, U, z_n)$. By the inductive hypothesis on $A$ for all countably many pairs $(h, k) \in \Z_{\ge 0}^2$, there is a single $\nu_A$-conull set $A' \subseteq A$ on which every limit
+\[
+L_{h,k}(a) := \lim_{N \to \infty} \E_{n < N} G_{h,k}(z_n) \prod_{i=1}^K (\phi_{i, h-k} \circ S^{b_i k})(S^{b_i n} a)
+\]
+exists.
+
+We take $\limsup_{N \to \infty}$ in~\eqref{eq:block-vdc} \emph{before} integrating over $A$, obtaining $\limsup_{N \to \infty} \|\E_{n < N} V_n(a)\|_{\mathcal{H}}^2 \le H^{-2} \sum_{h, k = 0}^{H-1} |L_{h,k}(a)|$ on $A'$. Integrate over $(A, \nu_A)$ and apply Cauchy--Schwarz, dominated convergence, Proposition~\ref{prop:l2-unif}(2), and $S$-invariance of $\|\cdot\|_{U^{K+1}}$:
+\[
+\int_A |L_{h,k}|\, d\nu_A \le \|L_{h,k}\|_{L^2(\nu_A)} \le C_2\, \|\phi_{j, h-k}\|_{U^{K+1}(A, \nu_A, S)}.
+\]
+Since $Z_K(Y, S) \subseteq Z_\infty(Y, S) \subseteq A$, every $u \in L^\infty(Y, \nu)$ satisfies $\|u - \E(u \mid A)\|_{U^{K+1}(Y, \nu, S)} = 0$ by~\eqref{eq:hk-char}, so $\|\phi_{j, h-k}\|_{U^{K+1}(A, \nu_A, S)} = \|(g_j \circ S^{b_j(h-k)})\overline{g_j}\|_{U^{K+1}(Y, \nu, S)}$. We sum over $0 \le h, k < H$, enlarge $m = b_j(h - k)$ to $|m| \le |b_j| H$, and apply H\"older's inequality with exponent $2^{K+1}$:
+\begin{align*}
+&\int_A \limsup_{N \to \infty} \bigl\|\E_{n < N} V_n(a)\bigr\|_{\mathcal{H}}^2\, d\nu_A(a) \\
+&\qquad \le C_2(2|b_j| + 1) \left(\frac{1}{2|b_j|H + 1} \sum_{m=-|b_j|H}^{|b_j|H} \|(g_j \circ S^m)\overline{g_j}\|_{U^{K+1}(Y, \nu, S)}^{2^{K+1}}\right)^{2^{-(K+1)}}.
+\end{align*}
+Now let $H \to \infty$. By~\eqref{eq:hk-seminorm}--\eqref{eq:hk-char} and $\E(g_j \mid Z_\infty) = 0$, the integral is bounded by $C_2(2|b_j| + 1)\|g_j\|_{U^{K+2}(Y, \nu, S)}^2 = 0$. Hence $\limsup_N \|\E_{n < N} V_n(a)\|_{\mathcal{H}}^2 = 0$ $\nu_A$-a.e., and~\eqref{eq:tensor-cs} proves~\eqref{eq:compact-vanish}.
+
+\emph{General bounded observables (one variable at a time).}
+Induct on the number $r \in \{0, 1, \dots, K\}$ of entries $g_i$ not assumed to lie in finite-rank $S$-invariant $L^\infty(A)$-submodules, keeping $\E(g_j \mid Z_\infty) = 0$. The base case $r = 0$ is proved above. For $r \ge 1$, pick one of these $r$ entries $g_s$; the remaining $K - 1$ entries are fixed, with $B_0 := \|F\|_\infty \prod_{i \ne s} \|g_i\|_\infty$. By Lemma~\ref{lem:fiber-basis}(3), for each $m \ge 1$ choose a finite-rank invariant submodule $\mathcal{N}_m$ and $\tilde{g}_s^{(m)} \in \mathcal{N}_m \cap L^\infty(Y, \nu)$ with $\|g_s - \tilde{g}_s^{(m)}\|_{L^1(\nu)} \le \|g_s - \tilde{g}_s^{(m)}\|_{L^2(\nu)} < 2^{-m}$, requiring also $\E(\tilde{g}_s^{(m)} \mid Z_\infty) = 0$ when $s = j$. By the inductive hypothesis at $r - 1$ and Birkhoff's theorem for $S^{b_s}$ on $|g_s - \tilde{g}_s^{(m)}|$, on a single $\nu$-conull set every $m \ge 1$ satisfies
+\[
+\limsup_{N \to \infty} \left|\E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)\right|
+\le B_0\, \E_\nu\bigl(|g_s - \tilde{g}_s^{(m)}| \mid \mathcal{I}(S^{b_s})\bigr)(y) \longrightarrow 0
+\]
+as $m \to \infty$ by Beppo Levi's theorem; no uniform $L^\infty$ bound on $\tilde{g}_s^{(m)}$ is needed. The case $r = K$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Limit ordinal stage]\label{prop:limit-stage}
+Let $\{Y_\alpha\}_{\alpha < \lambda}$ be an increasing family of $S$-invariant factors indexed by a countable limit ordinal $\lambda$ with $Y_\lambda = \bigvee_{\alpha < \lambda} Y_\alpha$. If $\E_{n < N} F(z_n) \prod_{i=1}^K h_i(S^{b_i n} y)$ converges $\nu$-a.e.\ for every $\alpha < \lambda$, $F \in C(K_W)$, and $h_i \in L^\infty(Y_\alpha)$, then the same holds for all $g_i \in L^\infty(Y_\lambda)$.
+\end{proposition}
+
+\begin{proof}
+Rescale so that $\|F\|_\infty, \|g_i\|_\infty \le 1$. Pick a cofinal sequence $\alpha_1 < \alpha_2 < \dots < \lambda$ and extract a subsequence $(m_r)$ such that $g_i^{(r)} := \E(g_i \mid Y_{\alpha_{m_r}})$ satisfies $\|g_i^{(r)}\|_\infty \le 1$ and $\|g_i - g_i^{(r)}\|_{L^1(\nu)} < 2^{-r}$. Telescoping, Birkhoff's theorem for $S^{b_i}$, and Beppo Levi's theorem yield $\nu$-a.e.\ convergence exactly as in Proposition~\ref{prop:base-zinf}.
+\end{proof}
+
+\begin{theorem}[Weighted multilinear convergence on distal systems]\label{thm:distal-conv}
+Let $(K_W, U, z_0)$ satisfy Property~(a) of Definition~\ref{def:admissible} on the base progression, let $(Y, \mathcal{C}, \nu, S)$ be an ergodic invertible distal standard system, and let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be distinct nonzero integers. Then for every $F \in C(K_W)$ and all $g_1, \dots, g_K \in L^\infty(Y, \nu)$, the averages $\E_{n < N} F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)$ converge for $\nu$-a.e.\ $y \in Y$.
+\end{theorem}
+
+\begin{proof}
+Apply transfinite induction along the countable relativized distal tower $\{\widetilde{Y}_\alpha\}_{\alpha \le \eta}$ of Lemma~\ref{lem:rel-tower} from $\widetilde{Y}_0 = Z_\infty(Y, S)$ to $\widetilde{Y}_\eta = Y$. By~\cite[Proposition~4.6]{HK05}, for every intermediate factor $\widetilde{Y}_\alpha$ and every $k \ge 1$,
+\[
+Z_k(\widetilde{Y}_\alpha, S) = Z_k(Y, S) \cap \widetilde{Y}_\alpha \subseteq \widetilde{Y}_0,
+\]
+so $Z_\infty(\widetilde{Y}_{\alpha+1}, S) \subseteq \widetilde{Y}_\alpha$ at every successor ordinal. Proposition~\ref{prop:base-zinf} establishes the base case $\alpha = 0$, Proposition~\ref{prop:compact-step}(2) handles every successor ordinal, and Proposition~\ref{prop:limit-stage} handles every limit ordinal.
+\end{proof}
+
+\begin{corollary}[Universal target characteristic factor $Z_K(S)$]\label{cor:target-zk}
+Let $(Y, \mathcal{C}, \nu, S)$ be any (not necessarily distal or ergodic) invertible standard probability-preserving system, let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be distinct nonzero integers, let $(w_n)_{n \ge 0} \subset \C$ be any bounded scalar sequence, and let $g_1, \dots, g_K \in L^\infty(Y, \nu)$. Whenever $\E_{n < N} w_n \prod_{i=1}^K g_i(S^{b_i n} y)$ converges $\nu$-a.e.\ and $\E_\nu(g_j \mid Z_K(Y, S)) = 0$ for some $j$, the limit equals $0$ for $\nu$-a.e.\ $y \in Y$.
+\end{corollary}
+
+\begin{proof}
+Rescale to $\sup_n |w_n| \le 1$ and $\|g_i\|_\infty \le 1$, and write $L$ for the $\nu$-a.e.\ limit. By dominated convergence, Proposition~\ref{prop:l2-unif}(2), and~\eqref{eq:hk-char},
+\[
+\|L\|_{L^2(\nu)} = \lim_{N \to \infty} \left\|\E_{n < N} w_n \prod_{i=1}^K (g_i \circ S^{b_i n})\right\|_{L^2(\nu)}
+\le C_2\, \|g_j\|_{U^{K+1}(S)} = 0. \qedhere
+\]
+\end{proof}
+
+\section{The transfer theorem and closure under arbitrary finite chains}\label{sec:transfer-closure}
+
+\subsection{The transfer theorem}\label{subsec:transfer}
+
+Theorem~\ref{thm:distal-red}, Theorem~\ref{thm:distal-conv}, and Corollary~\ref{cor:target-zk} together give our general transfer theorem from any admissible source orbit to any target system.
+
+\begin{theorem}[Transfer theorem]\label{thm:transfer}
+Let $z_n$ be an admissible orbit in the sense of Definition~\ref{def:admissible}. For every progression of $z_n$ (written again as $z_n$), every $F \in C(K_W)$, every invertible standard probability-preserving system $(Y, \mathcal{C}, \nu, S)$ (not necessarily ergodic), every tuple of distinct nonzero integers $b_1, \dots, b_K$, and all $g_1, \dots, g_K \in L^\infty(Y, \nu)$, the averages of
+\begin{equation}\label{eq:transfer-seq}
+a_n(y) := F(z_n) \prod_{i=1}^K g_i(S^{b_i n} y)
+\end{equation}
+converge for $\nu$-a.e.\ $y \in Y$. If $\E_\nu(g_j \mid Z_K(Y, S)) = 0$ for some $j$, then the limit equals $0$ for $\nu$-a.e.\ $y \in Y$.
+\end{theorem}
+
+\begin{proof}
+By linearity (since conditional expectations onto $D(S)$ and $Z_K(S)$ commute with real and imaginary parts), we may assume that $F$ and $g_1, \dots, g_K$ are real-valued. Suppose first that $(Y, \nu, S)$ is ergodic, and let $D(S)$ be its maximal distal factor (Lemma~\ref{lem:fz-dichotomy}). Split each observable as
+\[
+g_i = \E_\nu(g_i \mid D(S)) + \bigl(g_i - \E_\nu(g_i \mid D(S))\bigr)
+\]
+and expand the product into $2^K$ terms. Every term carrying a factor centered over $D(S)$ converges to $0$ $\nu$-a.e.\ by Theorem~\ref{thm:distal-red}. The remaining $D(S)$-measurable term converges $\nu$-a.e.\ by Theorem~\ref{thm:distal-conv}.
+
+For a general (possibly non-ergodic) standard system $(Y, \nu, S)$, the set of points $y \in Y$ at which $\E_{n < N} a_n(y)$ is Cauchy is Borel and has full measure on $\nu$-almost every ergodic component, hence $\nu$-measure $1$. The vanishing claim follows in both cases from Corollary~\ref{cor:target-zk}.
+\end{proof}
+
+Together with \S\ref{sec:source-machinery}, Theorem~\ref{thm:transfer} already establishes the bounded ergodic two-system case of Theorem~\ref{thm:two-sys}. To prove the iterated multi-stage Theorem~\ref{thm:iterated} (with non-ergodic stages and simultaneous nilsequence convergence), we next show that appending a new system and block preserves admissibility on a Borel conull set.
+
+\subsection{Simultaneous nilsequence testing at the new point}\label{subsec:sim-nil}
+
+Write $\mathfrak{C}$ acting on scalars for complex conjugation, and put $Z_\infty(S) := \bigvee_{r \ge 1} Z_r(S)$.
+
+\begin{lemma}[Simultaneous nilsequence convergence for a transferred block]\label{lem:sim-nil}
+Under the hypotheses of Theorem~\ref{thm:transfer}, there exists a Borel set $Y' \subset Y$ with $\nu(Y') = 1$ such that for every $y \in Y'$ and every nilsequence $(u_n)_{n \in \Z}$, the averages $\E_{n < N} a_n(y) u_n$ converge as $N \to \infty$. If $\E_\nu(g_j \mid Z_\infty(S)) = 0$ for some $j$, then all these limits vanish on $Y'$.
+\end{lemma}
+
+\begin{proof}
+Rescale so that $\|F\|_\infty, \|g_i\|_\infty \le 1$. Assume first that $\E_\nu(g_j \mid Z_\infty(S)) = 0$. For any finite set of integer shifts, every product of translates of $a_n(y)$ and their conjugates has the form $\widetilde{F}(z_n) \prod_{i=1}^K \widetilde{g}_i(S^{b_i n} y)$ with $\widetilde{F} \in C(K_W)$ (since $U$ is a homeomorphism) and $\widetilde{g}_i \in L^\infty(Y, \nu)$. We apply Theorem~\ref{thm:transfer} to the countable family of all such finite products. This yields a Borel conull set $Y_0 \subset Y$ on which $a(y) = (a_n(y))_{n \in \Z}$ admits a shift-invariant empirical probability measure $\theta_y$ on the compact shift space $\D^{\Z}$, where $\D = \{z \in \C : |z| \le 1\}$, $\sigma$ is the left shift, and $f(\omega) = \omega_0$. For every integer $l \ge 2$ and every $h = (h_1, \dots, h_l) \in \Z^l$, the correlation limit
+\[
+c_h(y) := \lim_{N \to \infty} \E_{n < N} \prod_{\omega \in \{0, 1\}^l} \mathfrak{C}^{|\omega|} a_{n + \omega \cdot h}(y)
+= \int_{\D^{\Z}} \prod_{\omega \in \{0, 1\}^l} \mathfrak{C}^{|\omega|} (f \circ \sigma^{\omega \cdot h})\, d\theta_y
+\]
+exists on $Y_0$, with $|\omega| = \omega_1 + \dots + \omega_l$.
+
+This verifies property $\mathrm{P}(l)$ of~\cite[Definition~2.1]{HK09} along the interval sequence $\mathcal{I} = ([0, N))_{N \ge 1}$; here $\mathcal{I}$ denotes this sequence in $\|\cdot\|_{\mathcal{I}, l}$ as in~\cite{HK09}, while $\mathcal{I}(S^{b_i})$ denotes the invariant $\sigma$-algebra. Set $G_{j, h} := \prod_{\omega \in \{0, 1\}^l} \mathfrak{C}^{|\omega|}(g_j \circ S^{b_j \omega \cdot h})$. By Cauchy--Schwarz, dominated convergence, and Proposition~\ref{prop:l2-unif}(2),
+\begin{equation}\label{eq:ch-bound}
+\int_Y |c_h(y)|\, d\nu(y) \le C_2\, \|G_{j, h}\|_{U^{K+1}(S)},
+\end{equation}
+with $C_2$ independent of $h$. By~\cite[Definition~2.3 and proof of Proposition~2.2, \S 2.2.2 and (10)--(11)]{HK09} and~\cite[\S 2.2, (5)--(9)]{CFH11}, both the joint Ces\`aro limit over $[0, H)^l$ defining $\|a(y)\|_{\mathcal{I}, l}^{2^l}$ and the iterated Ces\`aro limit below equal the non-ergodic uniformity seminorm $\|f\|_{U^l(\theta_y, \sigma)}^{2^l}$ on $(\D^{\Z}, \theta_y, \sigma)$:
+\begin{equation}\label{eq:local-ul}
+\|a(y)\|_{\mathcal{I}, l}^{2^l} = \|f\|_{U^l(\theta_y, \sigma)}^{2^l}
+= \lim_{H_l \to \infty} \E_{h_l < H_l} \cdots \lim_{H_1 \to \infty} \E_{h_1 < H_1} c_{(h_1, \dots, h_l)}(y).
+\end{equation}
+The successive Ces\`aro limits are evaluated via the mean ergodic theorem and the recursion~\cite[(5)--(6)]{CFH11} on $(\D^{\Z}, \theta_y, \sigma)$, with no ergodicity assumption on $\theta_y$.
+
+We integrate~\eqref{eq:local-ul} over $Y$ by bounded convergence at each limit and insert~\eqref{eq:ch-bound}:
+\[
+\int_Y \|a(y)\|_{\mathcal{I}, l}^{2^l}\, d\nu(y)
+\le C_2 \limsup_{H_l \to \infty} \E_{h_l < H_l} \cdots \limsup_{H_1 \to \infty} \E_{h_1 < H_1} \|G_{j, (h_1, \dots, h_l)}\|_{U^{K+1}(S)}.
+\]
+Apply H\"older's inequality with exponent $2^{K+1}$ to each finite average, and enlarge each range $0 \le h_r < H_r$ (with dilation step $b_j$) to $[-|b_j| H_r, |b_j| H_r]$ at cost $2|b_j| + 1$ per coordinate. The right-hand side is bounded by $C_2 (2|b_j| + 1)^{l 2^{-(K+1)}}$ times the $2^{-(K+1)}$-th power of
+\[
+\limsup_{H_l \to \infty} \E_{|m_l| \le |b_j|H_l} \cdots \limsup_{H_1 \to \infty} \E_{|m_1| \le |b_j|H_1} \left\|\prod_{\omega \in \{0, 1\}^l} \mathfrak{C}^{|\omega|}(g_j \circ S^{\omega \cdot m})\right\|_{U^{K+1}(S)}^{2^{K+1}}.
+\]
+By $l$ applications of the seminorm recursion~\eqref{eq:hk-seminorm}, this iterated limit equals $\|g_j\|_{U^{K+1+l}(S)}^{2^{K+1+l}} = 0$, because $g_j \perp Z_\infty(S)$. Thus $\|a(y)\|_{\mathcal{I}, l} = 0$ for $\nu$-a.e.\ $y$ across all $l \ge 2$. By~\cite[Corollary~2.14]{HK09}, on this Borel conull set the averages $\E_{n < N} a_n(y) u_n$ tend to $0$ for every nilsequence $(u_n)$.
+
+For general bounded $g_1, \dots, g_K$, split each $g_i = \E_\nu(g_i \mid Z_\infty(S)) + (g_i - \E_\nu(g_i \mid Z_\infty(S)))$ and expand. Every term carrying an orthogonal factor vanishes against every nilsequence by the first part. In the remaining term, every $g_i \in L^\infty(Z_\infty(S))$. Split each complex $g_i$ into real and imaginary parts, apply martingale convergence and the real-valued non-ergodic nilsequence approximation theorem~\cite[Proposition~3.1 and Corollary~3.7]{CFH11} (using $S^{-1}$ for negative $b_i$, since $Z_k(S^{-1}) = Z_k(S)$ by symmetric recursion), recombine real and imaginary parts, and project continuously onto $\D$. Continuous projection onto $\D$ preserves nilsequences by uniform Weierstrass approximation in $z, \bar{z}$ on bounded discs and does not increase $|g_i - \psi_{i,r}|$. For each $r \ge 1$, this yields $\psi_{i, r} \in L^\infty(Y, \nu)$ with $\|\psi_{i, r}\|_\infty \le 1$ and $\|g_i - \psi_{i, r}\|_{L^1(\nu)} < 2^{-r}$ such that $(\psi_{i, r}(S^{b_i n} y))_{n \ge 1}$ is a one-sided nilsequence on $\N$ for $\nu$-a.e.\ $y$.
+
+Approximate $(\psi_{i, r}(S^{b_i n} y))_{n \ge 1}$ uniformly on $\N$ by basic nilsequences, each extending by its two-sided formula to $\Z$, while the $n = 0$ term changes the average by $O(1/N)$. Multiplying by any nilsequence $(u_n)$ and invoking Property~(a) of the old orbit shows that $\E_{n < N} F(z_n) u_n \prod_{i=1}^K \psi_{i, r}(S^{b_i n} y)$ converges for every nilsequence $(u_n)$. On a single Borel conull set of $y$, Birkhoff's theorem for $S^{b_i}$ bounds the limiting error by $\sup_n |u_n| \sum_{i=1}^K \E_\nu(|g_i - \psi_{i, r}| \mid \mathcal{I}(S^{b_i}))(y) \to 0$ as $r \to \infty$. That proves convergence for every nilsequence at once.
+\end{proof}
+
+\subsection{Empirical law and conditional fiber structure of the appended orbit}\label{subsec:closure-ac}
+
+Let $Y$ be a compact metric space with a homeomorphism $S : Y \to Y$ and a (possibly non-ergodic) $S$-invariant Borel probability measure $\nu$, and let $b_1, \dots, b_K \in \Z \setminus \{0\}$ be distinct nonzero integers. Given an admissible orbit $z_n$ on $(K_W, U)$, form the appended orbit on $K_W \times Y^K$:
+\begin{equation}\label{eq:appended-orbit}
+z'_n(y) := \bigl(z_n,\, (S^{b_i n} y)_{1 \le i \le K}\bigr).
+\end{equation}
+Along a progression $n \mapsto dn + t$ ($d \ge 1$, $t \in \Z$), $z'_{dn+t}(y)$ pairs the old progression $z_{dn+t}$ with the new coordinates $S^{c_i n + s_i} y$, where $c_i := d b_i$ and $s_i := t b_i$.
+
+\begin{lemma}[Closure of properties (a) and (c)]\label{lem:closure-ac}
+For $\nu$-a.e.\ $y \in Y$ (on a Borel conull set), the appended orbit~\eqref{eq:appended-orbit} satisfies properties~(a) and~(c) of Definition~\ref{def:admissible} along every progression $dn + t$.
+\end{lemma}
+
+\begin{proof}
+Fix a progression $dn + t$, write $z_n, U, m_W$ for the old orbit on this progression, and absorb the offsets $s_i = t b_i$ into the continuous test functions. We apply Lemma~\ref{lem:sim-nil} to a countable uniformly dense family of finite sums of continuous product tests. By uniform approximation, property~(a) holds for all continuous tests on $K_W \times Y^K$, giving an empirical probability measure $\rho_y$ on $K_W \times Y^K$ whose $K_W$-marginal is $m_W$. By Birkhoff's theorem on a countable dense subset of $C(Y)$, for $\nu$-a.e.\ $y$ the $i$-th new marginal of $\rho_y$ is the ergodic component $\nu_{i, y}$ of $S^{c_i}$ containing $S^{s_i} y$.
+
+\emph{Global non-ergodic maximal distal factor.}
+We construct a global maximal distal factor $\pi : (Y, \nu, S) \to (D, \nu_D, S_D)$ starting from $Y_0 := \mathcal{I}(S)$ by transfinite adjunction of finite-rank $S$-invariant submodules over $A \supseteq \mathcal{I}(S)$ (compare~\cite[\S 2.3]{GHWXZ26}, \cite{Fur77,Zim76}). Suppose $Y \to A$ is not relatively weakly mixing. Pick an $(S \times S)$-invariant $H_0 \in L^2(\nu \otimes_A \nu) \setminus L^2(A)$ and set $H := H_0 - \E(H_0 \mid A) \ne 0$. Since $\E(H \mid A) = 0$, both one-variable fiber marginals $\int H(y, y')\, d\nu_{\pi_A(y)}(y')$ and $\int H(y', y)\, d\nu_{\pi_A(y)}(y')$ are $S$-invariant, hence $\mathcal{I}(S) \subseteq A$-measurable, and therefore equal their own $A$-conditional expectation $0$. Thus the fiberwise Hilbert--Schmidt operator $(K_a f)(y) := \int H(y, y') f(y')\, d\nu_a(y')$ satisfies $K_a(1) = K_a^*(1) = 0$ and intertwines $S$ via $U_a K_{Sa} U_a^{-1} = K_a$.
+
+Its nonnegative self-adjoint square $T_a := K_a^* K_a$ has $S$-invariant trace $\tr(T_a) \in L^1(A)$ not identically zero. On $\{\tr(T_a) \le M_0\}$, choosing continuous $\phi_n \downarrow \1_{[\delta, M_0]}$ vanishing near $0$ and approximating $\phi_n(t)/t$ uniformly by polynomials expresses $\rank(\1_{[\delta, \infty)}(T_a)) = \lim_{n \to \infty} \tr(\phi_n(T_a))$ as a measurable limit of polynomial combinations of $\tr(T_a^k)$ ($k \ge 1$). Choose a positive integer $M_0$ and a positive rational $\delta > 0$ so that the $S$-invariant set
+\[
+E_0 := \bigl\{a \in A : 0 < \tr(T_a) \le M_0 \text{ and } \rank\bigl(\1_{[\delta, \infty)}(T_a)\bigr) \ge 1\bigr\}
+\]
+has positive measure, and pass to a positive-measure $S$-invariant subset $E \subseteq E_0$ on which $d := \rank(\1_{[\delta, \infty)}(T_a)) \ge 1$ is constant. On $E$, the spectrum of $T_a$ lies in $[0, M_0]$. Approximate $\1_{[\delta, \infty)}$ on $[0, M_0]$ by bounded continuous functions vanishing at $0$ and equal to $1$ at $\delta$, and approximate those uniformly by real polynomials $q_n$ with $q_n(0) = 0$. The resulting strong operator limits $q_n(T_a) \to P_a := \1_{[\delta, \infty)}(T_a)$ ($a \in E$, extended by $0$ off $E$) give measurable equivariant rank-$d$ spectral projections, orthogonal to $L^2(A)$, with $L^2(Y, \nu)$ convergence by dominated convergence.
+
+Fiberwise Gram--Schmidt on $E$ applied to a countable $L^2$-dense family (extended by $0$ off $E$, as in Lemma~\ref{lem:fiber-basis}) produces measurable functions $e_1, \dots, e_d \in L^2(Y, \nu) \ominus L^2(A)$ with $\E(e_p \overline{e_q} \mid A) = \delta_{p, q} \1_E$. Since transition matrices under $S$ are unitary on $E$, the submodule is also $S^{-1}$-invariant. The squared length $\Phi(y) := \sum_{r=1}^d |e_r(y)|^2$ is $S$-invariant, hence $\mathcal{I}(S)$-measurable and equal to its $A$-conditional expectation $d \cdot \1_E(a)$, so $\|e_r\|_\infty \le \sqrt{d}$ uniformly without ergodicity. Any $S$-invariant $L^\infty(A)$-submodule of finite-a.e.\ fiber rank $d(a)$ decomposes along $E_k = \{d(a) = k\} \in \mathcal{I}(S) \subseteq A$. As in Lemma~\ref{lem:fz-dichotomy}, bounded elements of bounded-rank $S$-invariant $L^\infty(A)$-submodules form a unital $S$-invariant $^*$-subalgebra generating a compact extension $A' \supsetneq A$. By separability of $L^2(Y, \nu)$, this transfinite tower stabilizes at a countable ordinal $\eta$, giving $D = Y_\eta$ with $Y \to D$ relatively weakly mixing and fiber disintegration $\nu = \int_D \nu_v\, d\nu_D(v)$.
+
+\emph{Restriction to ergodic components of $S^c$.}
+For any nonzero integer $c$, relative weak mixing implies $\mathcal{I}(S^c) \subseteq D$. Disintegrating over $\mathcal{I}(S^c)$, on almost every ergodic component of $S^c$:
+\begin{enumerate}
+\item successive conditioning preserves the fiber laws $\nu_v$;
+\item adjoining $\mathcal{I}(S^c)$ at each level of $\{Y_\alpha\}_{\alpha \le \eta}$ and restricting to the component yields a countable distal tower on the component (density of restricted finite-rank modules at successor and limit stages follows by restricting summable $L^2$ approximations on a countable generating algebra);
+\item relative weak mixing over the restricted distal base persists on almost every component: testing~\cite[(2.4)]{GHWXZ26} for $S^c$ on a countable bounded generating algebra with the first factor centered over $D$, the limiting component energy exists a.e.\ by the mean ergodic theorem on the relative square, is nonnegative, and integrates to the vanishing global energy, hence vanishes a.e.
+\end{enumerate}
+When $c = 1$, relative disjointness~\cite[(2.6)]{GHWXZ26} identifies the restricted base on almost every ergodic component of $S$ with its maximal distal factor. This confirms the marginal structure of property~(c) for every new coordinate.
+
+\emph{Conditional product fiber law.}
+Given continuous $F \in C(K_W)$ and bounded $h_i \in L^\infty(Y, \nu)$, write $h_i^D := \E_\nu(h_i \mid D)$ and split $h_i = h_i^D + (h_i - h_i^D)$. Shifting by $S^{s_i}$ preserves global centering over $D$ and hence preserves centering over the restricted maximal distal factor on almost every ergodic component of $S$. By Theorem~\ref{thm:distal-red} on almost every ergodic component of $S$, we get $\E_{n < N} F(z_n) \prod_{i=1}^K \tilde{h}_i(S^{c_i n} y) \to 0$ $\nu$-a.e.\ whenever at least one factor $\tilde{h}_i$ is centered over $D$. For continuous $h_i$ and $\nu$-a.e.\ $y$,
+\begin{equation}\label{eq:rho-distal}
+\int F(w) \prod_{i=1}^K h_i(\xi_i)\, d\rho_y(w, \xi)
+= \int F(w) \prod_{i=1}^K h_i^D(\xi_i)\, d\rho_y(w, \xi).
+\end{equation}
+Here $h_i^D$ is evaluated under $\rho_y$ via summable $L^1(\nu)$ continuous approximations controlled by Birkhoff on each marginal, extending~\eqref{eq:rho-distal} to any fixed countable family of bounded measurable tests.
+
+We test~\eqref{eq:rho-distal} on a countable generating algebra on each new coordinate multiplied by countable generating base tests and a countable uniformly dense family in $C(K_W)$. By the monotone class theorem, under $\rho_y$, given $w$ and all new distal bases, the new coordinates have product fiber law $\bigotimes_{i=1}^K \nu_{\pi(\xi_i)}$. Given all old and new distal bases, $w$ retains its conditional product fiber law $\kappa_W(D_W)$ by relative disjointness~\cite[(2.6)]{GHWXZ26}. Successive conditioning gives property~(c), and intersecting over all countably many progressions $(d, t)$ yields a Borel conull set.
+\end{proof}
+
+\subsection{Commuting-action change of direction and closure of property (b)}\label{subsec:closure-b}
+
+\begin{figure}[t!]
+\centering
+\definecolor{safeGreenFill}{RGB}{224,244,230}
+\definecolor{safeGreenStroke}{RGB}{14,108,54}
+\definecolor{poleRed}{RGB}{186,38,38}
+\definecolor{curveBlue}{RGB}{28,84,152}
+\definecolor{curveTeal}{RGB}{14,118,110}
+\definecolor{curveDark}{RGB}{44,50,58}
+
+\begin{tikzpicture}[font=\footnotesize, x=0.92cm, y=4.20cm]
+
+  \fill[safeGreenFill!75] (6.65, 0) rectangle (13.3, 1.08);
+  \draw[safeGreenStroke, line width=0.8pt, dashed] (6.65, 0) -- (6.65, 1.08);
+  \node[safeGreenStroke, anchor=north east, align=right, font=\scriptsize\bfseries] at (13.15, 0.56)
+    {Safe regime ($p \ge 7$):\\[-1pt]all $7$ speeds strictly distinct};
+
+  \foreach \yy/\lbl in {0.2/0.2, 0.4/0.4, 0.6/0.6, 0.8/0.8, 1.0/1.0} {
+    \draw[black!12, line width=0.45pt] (1.0, \yy) -- (13.3, \yy);
+    \draw[black, line width=0.5pt] (1.0, \yy) -- (0.86, \yy) node[left, inner sep=2.5pt, font=\scriptsize] {$\lbl$};
+  }
+  \foreach \pp in {1,...,13} {
+    \draw[black!10, line width=0.4pt] (\pp, 0) -- (\pp, 1.08);
+    \draw[black, line width=0.5pt] (\pp, 0) -- (\pp, -0.025) node[below, inner sep=2.5pt, font=\scriptsize] {$\pp$};
+  }
+
+  \draw[black, line width=0.75pt] (1.0, 0) rectangle (13.3, 1.08);
+  \node[rotate=90, anchor=center, font=\scriptsize\bfseries] at (0.05, 0.54) {Rational $R$-speed (integer $R$-speed $/ L$)};
+  \node[anchor=center, font=\scriptsize\bfseries] at (7.15, -0.15) {Direction parameter $p$ in $R = \Phi_D^p \Phi_V$ (illustrated for $K = 3$, speeds $c = (1, 2, 3)$)};
+
+  \foreach \pp in {1, 2, 3, 6} {
+    \draw[poleRed!70, line width=0.65pt, dotted] (\pp, 0) -- (\pp, 1.08);
+  }
+
+  \draw[curveDark, line width=1.25pt] (1.0, 1.0) -- (13.3, 1.0);
+  \node[curveDark, anchor=west, font=\scriptsize\bfseries] at (13.45, 1.00) {$1$ ($w$)};
+
+  \draw[curveBlue, line width=1.15pt, domain=1.0:13.3, samples=80] plot (\x, {1.0/\x});
+  \draw[curveBlue, line width=1.15pt, domain=1.86:13.3, samples=80] plot (\x, {2.0/\x});
+  \draw[curveBlue, line width=1.15pt, domain=2.78:13.3, samples=80] plot (\x, {3.0/\x});
+
+  \draw[curveTeal, line width=1.10pt, dashed, domain=1.0:13.3, samples=80] plot (\x, {1.0/(\x+1.0)});
+  \draw[curveTeal, line width=1.10pt, dashed, domain=1.0:13.3, samples=80] plot (\x, {2.0/(\x+2.0)});
+  \draw[curveTeal, line width=1.10pt, dashed, domain=1.0:13.3, samples=80] plot (\x, {3.0/(\x+3.0)});
+
+  \filldraw[fill=white, draw=poleRed, line width=1.0pt] (1.0, 1.0) circle (2.6pt);
+  \filldraw[fill=white, draw=poleRed, line width=1.0pt] (2.0, 1.0) circle (2.6pt);
+  \filldraw[fill=white, draw=poleRed, line width=1.0pt] (2.0, 0.5) circle (2.6pt);
+  \filldraw[fill=white, draw=poleRed, line width=1.0pt] (3.0, 1.0) circle (2.6pt);
+  \filldraw[fill=white, draw=poleRed, line width=1.0pt] (6.0, 0.3333) circle (2.6pt);
+
+  \draw[poleRed, line width=0.75pt, -{Latex[length=4.5pt,width=3.5pt]}]
+    (4.65, 0.16) -- (5.84, 0.31);
+  \node[poleRed, fill=white, draw=poleRed!60, rounded corners=1.5pt, inner sep=2.5pt,
+        anchor=north east, align=center, font=\scriptsize] at (4.62, 0.19)
+    {Last collision $p = 6$\\[-1pt]($2/6 = 3/9 = 1/3$)};
+
+  \draw[curveBlue!70, line width=0.5pt] (13.30, 0.226) -- (13.52, 0.370);
+  \node[curveBlue, anchor=west, font=\scriptsize] at (13.54, 0.370) {$3/p$};
+
+  \draw[curveTeal!70, line width=0.5pt] (13.30, 0.184) -- (13.52, 0.295);
+  \node[curveTeal, anchor=west, font=\scriptsize] at (13.54, 0.295) {$3/(p{+}3)$};
+
+  \draw[curveBlue!70, line width=0.5pt] (13.30, 0.150) -- (13.52, 0.220);
+  \node[curveBlue, anchor=west, font=\scriptsize] at (13.54, 0.220) {$2/p$};
+
+  \draw[curveTeal!70, line width=0.5pt] (13.30, 0.131) -- (13.52, 0.145);
+  \node[curveTeal, anchor=west, font=\scriptsize] at (13.54, 0.145) {$2/(p{+}2)$};
+
+  \draw[curveBlue!70, line width=0.5pt] (13.30, 0.075) -- (13.52, 0.070);
+  \node[curveBlue, anchor=west, font=\scriptsize] at (13.54, 0.070) {$1/p$};
+
+  \draw[curveTeal!70, line width=0.5pt] (13.30, 0.070) -- (13.52, -0.005);
+  \node[curveTeal, anchor=west, font=\scriptsize] at (13.54, -0.005) {$1/(p{+}1)$};
+
+  \node[draw=black!45, fill=white, rounded corners=2pt, inner sep=3.2pt,
+        anchor=north east, font=\scriptsize] at (13.18, 0.98) {%
+    \begin{tabular}{@{}cl@{}}
+      \tikz[baseline=-2.5pt]\draw[curveDark, line width=1.2pt] (0,0)--(0.42,0); & $w$-slot ($1$) \\
+      \tikz[baseline=-2.5pt]\draw[curveBlue, line width=1.15pt] (0,0)--(0.42,0); & $y$-slots ($c_i/p$) \\
+      \tikz[baseline=-2.5pt]\draw[curveTeal, line width=1.1pt, dashed] (0,0)--(0.42,0); & $\xi_i$-slots ($c_i/(p{+}c_i)$) \\
+      \tikz[baseline=-2.5pt]\filldraw[fill=white, draw=poleRed, line width=0.95pt] (0.21,0) circle (2.2pt); & Integer collision \\
+    \end{tabular}%
+  };
+\end{tikzpicture}
+
+\caption{Rational speed separation under the commuting-action change of direction $R = \Phi_D^p \Phi_V$ in Lemma~\ref{lem:closure-b} for $K = 3$ and $c = (1, 2, 3)$. The $2K + 1 = 7$ rational $R$-speeds in~\eqref{eq:rat-speeds} collide only at finitely many parameters (at integers $p \in \{1, 2, 3, 6\}$, with the last cross-collision $2/p = 3/(p+3)$ at $p = 6$). For every integer $p \ge 7$ (shaded green), all $7$ speeds are strictly separated and nonzero, enabling Theorem~\ref{thm:transfer} to run on $(\lambda, R)$ with the old admissible orbit.}
+\label{fig:speed-sep}
+\end{figure}
+
+\begin{lemma}[Closure of property (b)]\label{lem:closure-b}
+For $\nu$-a.e.\ $y \in Y$ (on a Borel conull set), the appended orbit~\eqref{eq:appended-orbit} satisfies property~(b) of Definition~\ref{def:admissible} along every progression $dn + t$.
+\end{lemma}
+
+\begin{proof}
+Fix a progression $dn + t$, adopt the notation of Lemma~\ref{lem:closure-ac} with offsets absorbed, and use uniform density of finite sums of continuous product tests to reduce to a single real product test
+\begin{equation}\label{eq:prod-test}
+a_n(y) := F(z_n) \prod_{i=1}^K g_i(S^{c_i n} y)
+\end{equation}
+with $\|F\|_\infty, \|g_i\|_\infty \le 1$. Split each $g_i = \E_\nu(g_i \mid Z_\infty(S)) + (g_i - \E_\nu(g_i \mid Z_\infty(S)))$ and expand into $2^K$ products.
+
+\emph{Structured term (all $g_i \in L^\infty(Z_\infty(S))$).}
+By martingale convergence and~\cite[Proposition~3.1]{CFH11}, followed by continuous truncation onto $[-1, 1]$ (which preserves nilsequences and never increases $|g_i - \psi_{i, r}|$), approximate each $g_i$ in $L^1(\nu)$ with summable errors $2^{-r}$ by uniformly bounded functions whose samples along $S^{c_i}$ are nilsequences on $\N$ for $\nu$-a.e.\ $y$. Given any future probability-preserving system $(Y', \nu', S')$ and bounded test $G$, code $G$ into a compact metric one-sided shift $Y'_+$ and lift to its stationary two-sided invertible natural extension $\widehat{Y}'$. Apply Lemma~\ref{lem:sim-nil} to $\widehat{Y}'$ as a single new term ($K' = 1$, speed $1$) with old weight $F(z_n)$.
+
+Forward averages for $n \ge 0$ depend only on $\pi_+(\widehat{y}')$. We descend from $\widehat{Y}'$ to $Y'_+$ via a regular conditional probability kernel (as in \S\ref{subsec:general-reductions}) and pull back to $Y'$. This yields a measurable $\nu'$-conull set of $y' \in Y'$ on which $\E_{n < N} F(z_n) G((S')^n y') u_n$ converges for every nilsequence $(u_n)$, including every nilsequence approximant at $y$. The Birkhoff approximation errors at $y$ (multiplied by $\|G\|_\infty$) vanish independently of the future system, proving universal ordinary return times for the structured term.
+
+\emph{Orthogonal term (some $g_j \perp Z_\infty(S)$).}
+Rescale each factor after expansion so that all moduli are at most $1$. Enlarge the compact metric model of $Y$ to a model $\widetilde{Y}$ by adjoining the two-sided shift coordinates of the countably many bounded projections and residuals from our countable algebra, equipped with the pushforward probability. This measure-theoretic isomorphism preserves all uniformity seminorms and makes every tested $g_i$ continuous on $\widetilde{Y}$ while leaving the retained orbit~\eqref{eq:appended-orbit} unchanged. Pulling back the resulting Borel conull set along $Y \hookrightarrow \widetilde{Y}$ recovers a Borel $\nu$-conull set in $Y$ with identical sequences $a_n(y)$.
+
+By Theorem~\ref{thm:transfer} and separability, for $\nu$-a.e.\ $y$ the empirical measure $\rho_y$ of $(z_h, (S^{c_i h} y)_{i=1}^K)$ exists on $K_W \times Y^K$, and $y \mapsto \rho_y$ is Borel measurable. Form the integrated probability measure $d\lambda(y, w, \xi) := d\nu(y)\, d\rho_y(w, \xi)$ on $Y \times K_W \times Y^K$, and define two invertible commuting transformations
+\begin{equation}\label{eq:comm-actions}
+\Phi_D(y, w, \xi) := \bigl(Sy, w, (S\xi_i)_{i=1}^K\bigr), \qquad
+\Phi_V(y, w, \xi) := \bigl(y, Uw, (S^{c_i}\xi_i)_{i=1}^K\bigr).
+\end{equation}
+Both preserve $\lambda$: $\Phi_D$-invariance follows from replacing $y$ by $Sy$ in the defining empirical integrals at each fixed $h$ via $S$-invariance of $\nu$, and $\Phi_V$-invariance follows from shifting $h \mapsto h + 1$.
+
+We claim that for $\lambda$-almost every $(y, w, \xi)$,
+\begin{equation}\label{eq:self-corr-zero}
+\E_{n < N} F(z_n) F(U^n w) \prod_{i=1}^K g_i(S^{c_i n} y)\, g_i(S^{c_i n} \xi_i) \longrightarrow 0.
+\end{equation}
+Choose an integer $p > 0$ large enough that $p + c_i \ne 0$ for every $i$ and the $2K + 1$ rational numbers
+\begin{equation}\label{eq:rat-speeds}
+1, \qquad \frac{c_i}{p} \quad (1 \le i \le K), \qquad \frac{c_i}{p + c_i} \quad (1 \le i \le K)
+\end{equation}
+are nonzero and pairwise distinct (Figure~\ref{fig:speed-sep}). Indeed, $c_i / p = 1$ excludes only $p = c_i$, and any cross-coincidence $c_i / p = c_l / (p + c_l)$ solves $(c_i - c_l)p = -c_i c_l$, excluding only finitely many integers $p$. Let $L \ge 1$ be a common positive denominator of~\eqref{eq:rat-speeds}, and define the single $\lambda$-preserving map
+\[
+R := \Phi_D^p \Phi_V,
+\]
+which acts as $S^p$ on $y$, $U$ on $w$, and $S^{p + c_i}$ on $\xi_i$.
+
+Split $n = Lm + t$ ($0 \le t < L$). Inside~\eqref{eq:self-corr-zero}, the factors become $F(U^t w)$ at $R$-speed $L$, $g_i(S^{c_i t} y)$ at $R$-speed $L c_i / p$, and $g_i(S^{c_i t} \xi_i)$ at $R$-speed $L c_i / (p + c_i)$, multiplied by the old deterministic progression $F(z_{Lm + t})$. All $2K + 1$ integer $R$-speeds are distinct and nonzero, so Theorem~\ref{thm:transfer} applies to the target $(\lambda, R)$ driven by the old admissible orbit. Since $g_j \perp Z_\infty(S)$,~\cite[\S 2.2, (13)]{CFH11} and $S$-invariance give $\|g_j \circ S^{c_j t}\|_{U^r(Y, \nu, S^p)} = 0$ for every $r \ge 2$, in particular $r = 2K + 2$. Because $(y, w, \xi) \mapsto y$ is a factor map from $(\lambda, R)$ onto $(Y, \nu, S^p)$, pullback preserves all uniformity seminorms. The distinguished observable at $R$-speed $L c_j / p$ is therefore orthogonal to $Z_{2K+1}(\lambda, R)$, and Theorem~\ref{thm:transfer} sends every residue class $0 \le t < L$ to $0$ $\lambda$-a.e. This proves~\eqref{eq:self-corr-zero}.
+
+Disintegration of~\eqref{eq:self-corr-zero} over $y$ yields a Borel $\nu$-conull set of $y$ on which $\E_{n < N} a_n(y) \phi(A^n e) \to 0$ for $\rho_y$-a.e.\ $e = (w, \xi)$. Here $A := U \times \prod_i S^{c_i}$ and $\phi(w, \xi) := F(w) \prod_i g_i(\xi_i)$ satisfy $a_n(y) = \phi(A^n e_y)$, with $e_y = (z_0, y, \dots, y)$ generic for $\rho_y$ on all continuous tests. We repeat the continuous finite-interval cutoff estimate~\eqref{eq:bfko-bound} (as in~\cite[Lemma~2.3]{ZK14}, which needs genericity rather than ergodicity of $\rho_y$) to verify condition~$(\perp)$ of~\cite[p.~2]{ZK14} for $(a_n(y))_{n \in \Z}$. By~\cite[Theorem~1.2]{ZK14}, $(a_n(y))$ is a universally good weight with limit $0$ for every ergodic target, and hence for every general probability-preserving target by shift coding, natural extension, and ergodic decomposition. Taking the intersection of the Borel conull sets over all countable tests, decompositions, and progressions completes the proof.
+\end{proof}
+
+\subsection{Closure and nested quantifiers for arbitrary finite chains}\label{subsec:closure-thm}
+
+\begin{theorem}[Closure and Borel iteration across arbitrary finite chains]\label{thm:closure}
+Given an admissible orbit $z_n$, for every compact metric system $(Y, \nu, S)$ (possibly non-ergodic) with homeomorphism $S$ and every tuple of distinct nonzero integer speeds $b_1, \dots, b_K$, there exists a Borel set $Y' \subset Y$ with $\nu(Y') = 1$ such that the appended orbit~\eqref{eq:appended-orbit} is admissible for every $y \in Y'$. Hence, for any finite chain of $M \ge 1$ successively chosen invertible standard systems and bounded tuples with distinct nonzero speeds, nested Borel conull sets give almost-everywhere existence of the limit~\eqref{eq:chain-avg} against every nilsequence at once.
+\end{theorem}
+
+\begin{proof}
+Lemmas~\ref{lem:closure-ac} and~\ref{lem:closure-b} establish closure of properties~(a), (b), and~(c) on a Borel conull set $Y' \subset Y$. With the earlier orbit fixed, every defining requirement is a countable intersection of Borel conditions: empirical convergence on a countable dense algebra, vanishing of the local seminorms $\|a(y)\|_{\mathcal{I}, l}$ for centered terms in Lemma~\ref{lem:sim-nil}, summable Birkhoff approximation sets, countable conditional fiber identities in Lemma~\ref{lem:closure-ac}, and the rational-tolerance $(\perp)$ lower-density bounds in Lemma~\ref{lem:closure-b}. Covering any conditional-law null set by a Borel null set keeps $Y'$ Borel, with no uncountable intersection over nilsequences or future systems needed.
+
+Start from the empty one-point admissible orbit. At each stage $m = 1, \dots, M$, code the stage-$m$ bounded observables (or any prescribed countable family of bounded truncations, as in \S\ref{sec:hk-reductions}) into a compact metric two-sided shift model $(Y_m, \nu_m, S_m)$, and apply closure to obtain a Borel conull set $Y_m' \subset Y_m$ before selecting stage $m + 1$. At the final stage $M$, the full product
+\[
+\prod_{m=1}^M \prod_{j=1}^{J_m} f_{m, j}\bigl(T_m^{a_{m,j} n} x_m\bigr)
+\]
+is a single continuous test on the final appended orbit, so property~(a) yields convergence against every nilsequence. Pullback of each Borel conull set along its coding map yields a measurable conull set in the original $\sigma$-algebra $\mathcal{B}_m$.
+\end{proof}
+
+\section{Optimal characteristic factors and general reductions}\label{sec:hk-reductions}
+
+\subsection{Optimal Host--Kra orders for iterated return times and simultaneous sharpness}\label{subsec:hk-orders}
+
+We first prove Theorem~\ref{thm:hk-orders} for bounded observables on standard invertible probability-preserving systems (not necessarily ergodic) across arbitrary finite chains $M \ge 2$ and arbitrary nilsequence step $q \ge 0$, before extending to the full H\"older boundary in Corollary~\ref{cor:hk-holder}. When each stage has one observable ($J_1 = \dots = J_M = 1$), the orders $d_m$ in~\eqref{eq:hk-orders} match~\cite[Theorem~1.3]{ZK13} along standard intervals.
+
+\begin{lemma}[Comparison of modified and ordinary uniformity seminorms]\label{lem:mod-seminorm}
+Let $(X, \mathcal{B}, \mu, T)$ be a (not necessarily ergodic) invertible standard probability-preserving system. For every integer $m \ge 2$, every nonzero integer $c \in \Z \setminus \{0\}$, and every $v \in L^\infty(X, \mu)$,
+\begin{equation}\label{eq:mod-seminorm}
+\|v\|_{U^m(T, c)}^{2^m} \le |c|\, \|v\|_{U^m(T)}^{2^m}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first establish~\eqref{eq:mod-seminorm} at $m = 2$ for ergodic $(X, \mu, T)$. The finite cyclic invariant $\sigma$-algebra $\mathcal{I}(T^c)$~\cite[(2.7)]{GHWXZ26} admits an orthonormal basis $\mathcal{E}_c$ of at most $|c|$ unimodular eigenfunctions $e$ of $T$. In this basis,
+\[
+\|v\|_{U^2(T, c)}^4 = \lim_{H \to \infty} \frac{1}{2H + 1} \sum_{h=-H}^H \sum_{e \in \mathcal{E}_c} \bigl|\langle v \circ T^h, v e \rangle_{L^2(\mu)}\bigr|^2.
+\]
+For each $e \in \mathcal{E}_c$, write $P$ for the orthogonal projection onto the $(T \times T)$-invariant subspace of $L^2(\mu \otimes \mu)$ on the independent square. Since $e \circ T = \zeta e$ for a root of unity $\zeta$, multiplication by $e \otimes \overline{e}$ is unitary and commutes with $P$. By the mean ergodic theorem and ergodicity,
+\begin{align*}
+\lim_{H \to \infty} \frac{1}{2H + 1} \sum_{h=-H}^H \bigl|\langle v \circ T^h, v e \rangle_{L^2(\mu)}\bigr|^2
+&= \langle P(v \otimes \overline{v}), P(ve \otimes \overline{ve}) \rangle_{L^2(\mu \otimes \mu)} \\
+&\le \|P(v \otimes \overline{v})\|_{L^2(\mu \otimes \mu)}^2 = \|v\|_{U^2(T)}^4.
+\end{align*}
+We sum over $e \in \mathcal{E}_c$ to get $\|v\|_{U^2(T, c)}^4 \le |c|\, \|v\|_{U^2(T)}^4$ in the ergodic case, with the Ces\`aro limit existing. For general (non-ergodic) standard $(X, \mu, T)$ with ergodic disintegration $\mu = \int \mu_t\, d\lambda(t)$, the inclusion $\mathcal{I}(T) \subseteq \mathcal{I}(T^c)$ gives $\|f\|_{U^1(\mu, T, c)}^2 = \int \|f\|_{U^1(\mu_t, T, c)}^2\, d\lambda(t)$ for every complex $f \in L^\infty(\mu)$. We integrate the ergodic bound over $t$ by dominated convergence and~\cite[(9)]{CFH11} to get $\|v\|_{U^2(\mu, T, c)}^4 \le |c|\, \|v\|_{U^2(\mu, T)}^4$. The recursion~\eqref{eq:hk-seminorm} then propagates~\eqref{eq:mod-seminorm} to every $m \ge 2$ on the non-ergodic system.
+\end{proof}
+
+\begin{figure}[t!]
+\centering
+\definecolor{hkGreen}{RGB}{14,108,54}
+\definecolor{hkGreenLight}{RGB}{224,244,230}
+\definecolor{hkBlue}{RGB}{28,84,152}
+\definecolor{hkRed}{RGB}{186,38,38}
+\definecolor{hkRedFill}{RGB}{252,232,232}
+\definecolor{hkGray}{RGB}{120,126,134}
+
+\begin{tikzpicture}[font=\footnotesize]
+
+\begin{scope}[shift={(0,5.55)}, x=2.65cm, y=0.37cm]
+  \node[anchor=west, font=\scriptsize\bfseries] at (0.35, 13.5)
+    {(a) Optimal Host--Kra order $d_m = q + \sum_{r=m}^M J_r - \mathbf{1}_{\{m=1\}}$ for chain $(J_1,J_2,J_3,J_4) = (3,2,3,2)$};
+
+  \foreach \yy in {0,2,4,6,8,10,12} {
+    \draw[black!12, line width=0.45pt] (0.5, \yy) -- (4.7, \yy);
+    \draw[black, line width=0.5pt] (0.5, \yy) -- (0.43, \yy) node[left, inner sep=2.5pt, font=\scriptsize] {$\yy$};
+  }
+  \foreach \mm/\lbl in {1/{Stage $1$ ($J_1{=}3$)}, 2/{Stage $2$ ($J_2{=}2$)}, 3/{Stage $3$ ($J_3{=}3$)}, 4/{Stage $4$ ($J_4{=}2$)}} {
+    \draw[black!10, line width=0.4pt] (\mm, 0) -- (\mm, 12.8);
+    \draw[black, line width=0.5pt] (\mm, 0) -- (\mm, -0.35) node[below, inner sep=2.5pt, font=\scriptsize] {\lbl};
+  }
+  \draw[black, line width=0.75pt] (0.5, 0) rectangle (4.7, 12.8);
+  \node[rotate=90, anchor=center, font=\scriptsize\bfseries] at (0.04, 6.4) {Host--Kra order $d_m$};
+
+  \fill[hkRedFill!75]
+    (0.65, 0) -- (0.65, 10) -- (1.5, 10) -- (1.5, 8) -- (2.5, 8) -- (2.5, 6) -- (3.5, 6) -- (3.5, 3) -- (4.5, 3) -- (4.5, 0) -- cycle;
+
+  \draw[hkRed, line width=1.05pt, dashed]
+    (0.65, 10) -- (1.5, 10) -- (1.5, 8) -- (2.5, 8) -- (2.5, 6) -- (3.5, 6) -- (3.5, 3) -- (4.5, 3);
+  \node[hkRed, anchor=north west, font=\scriptsize\itshape] at (0.70, 2.25)
+    {Sharpness barrier ($q{=}2$, $\le d_m{-}1$): $u_n \prod f_{m,j} = 1$};
+
+  \filldraw[fill=white, draw=hkGray, line width=0.9pt] (1.0, 12.0) circle (2.3pt);
+  \draw[hkGray, line width=0.75pt, -{Latex[length=4pt,width=3pt]}] (1.0, 11.75) -- (1.0, 11.22);
+  \node[hkGray, anchor=west, font=\scriptsize] at (1.14, 12.08) {unique $-\mathbf{1}_{\{m=1\}}$ drop};
+
+  \draw[hkGreen, line width=1.45pt]
+    (0.65, 11) -- (1.5, 11) -- (1.5, 9) -- (2.5, 9) -- (2.5, 7) -- (3.5, 7) -- (3.5, 4) -- (4.5, 4);
+  \filldraw[fill=hkGreen, draw=black, line width=0.6pt] (1, 11) circle (2.4pt);
+  \node[hkGreen, anchor=south east, inner sep=3.0pt, font=\scriptsize\bfseries] at (0.98, 11.02) {$d_1{=}11$};
+  \foreach \mm/\dd in {2/9, 3/7, 4/4} {
+    \filldraw[fill=hkGreen, draw=black, line width=0.6pt] (\mm, \dd) circle (2.4pt);
+    \node[hkGreen, anchor=south west, inner sep=2.5pt, font=\scriptsize\bfseries] at (\mm, \dd) {$d_{\mm}{=}\dd$};
+  }
+
+  \draw[hkBlue, line width=1.15pt, dash dot]
+    (0.65, 9) -- (1.5, 9) -- (1.5, 7) -- (2.5, 7) -- (2.5, 5) -- (3.5, 5) -- (3.5, 2) -- (4.5, 2);
+  \foreach \mm/\dd in {1/9, 2/7, 3/5, 4/2} {
+    \filldraw[fill=hkBlue, draw=black, line width=0.55pt] (\mm, \dd) circle (2.0pt);
+  }
+
+  \node[draw=black!45, fill=white, rounded corners=2pt, inner sep=3.5pt,
+        anchor=north east, font=\scriptsize] at (4.62, 12.40) {%
+    \begin{tabular}{@{}cl@{}}
+      \tikz[baseline=-2.5pt]\draw[hkGreen, line width=1.4pt] (0,0)--(0.42,0); & Sufficient $Z_{d_m}$ ($q{=}2$) \\
+      \tikz[baseline=-2.5pt]\draw[hkBlue, line width=1.15pt, dash dot] (0,0)--(0.42,0); & Sufficient $Z_{d_m}$ ($q{=}0$) \\
+      \tikz[baseline=-2.5pt]\draw[hkRed, line width=1.05pt, dashed] (0,0)--(0.42,0); & Barrier $d_m{-}1$ ($q{=}2$) \\
+    \end{tabular}%
+  };
+\end{scope}
+
+\begin{scope}[shift={(0.35,0)}, x=0.98cm, y=0.76cm]
+  \node[anchor=west, font=\scriptsize\bfseries] at (-0.85, 5.45)
+    {(b) Adaptive skew-shift polynomial-phase cancellation across degrees $r = 1, \dots, 11$ ($q = 2$, Theorem~\ref{thm:hk-bounded})};
+
+  \foreach \rr in {1,...,11} {
+    \node[below, font=\scriptsize] at (\rr + 0.46, -0.10) {$r{=}\rr$};
+  }
+  \node[anchor=center, font=\scriptsize\bfseries] at (6.5, -0.95) {Cumulative polynomial phase degree $r$};
+
+  \node[anchor=east, font=\scriptsize] at (0.85, 4.45) {Stage 1 ($d_1{=}11$)};
+  \node[anchor=east, font=\scriptsize] at (0.85, 3.45) {Stage 2 ($d_2{=}9$)};
+  \node[anchor=east, font=\scriptsize] at (0.85, 2.45) {Stage 3 ($d_3{=}7$)};
+  \node[anchor=east, font=\scriptsize] at (0.85, 1.45) {Stage 4 ($d_4{=}4$)};
+  \node[anchor=east, font=\scriptsize] at (0.85, 0.45) {$q$-step nilseq.};
+
+  \foreach \rr in {1,...,9} {
+    \filldraw[fill=hkBlue!16, draw=hkBlue!55, line width=0.5pt] (\rr, 4.08) rectangle (\rr+0.92, 4.82);
+  }
+  \foreach \rr in {10,11} {
+    \filldraw[fill=hkGreenLight, draw=hkGreen, line width=0.75pt] (\rr, 4.08) rectangle (\rr+0.92, 4.82);
+    \node[hkGreen, font=\scriptsize\bfseries] at (\rr+0.46, 4.45) {0};
+  }
+
+  \foreach \rr in {1,...,7} {
+    \filldraw[fill=hkBlue!16, draw=hkBlue!55, line width=0.5pt] (\rr, 3.08) rectangle (\rr+0.92, 3.82);
+  }
+  \foreach \rr in {8,9} {
+    \filldraw[fill=hkGreenLight, draw=hkGreen, line width=0.75pt] (\rr, 3.08) rectangle (\rr+0.92, 3.82);
+    \node[hkGreen, font=\scriptsize\bfseries] at (\rr+0.46, 3.45) {0};
+  }
+
+  \foreach \rr in {1,...,4} {
+    \filldraw[fill=hkBlue!16, draw=hkBlue!55, line width=0.5pt] (\rr, 2.08) rectangle (\rr+0.92, 2.82);
+  }
+  \foreach \rr in {5,6,7} {
+    \filldraw[fill=hkGreenLight, draw=hkGreen, line width=0.75pt] (\rr, 2.08) rectangle (\rr+0.92, 2.82);
+    \node[hkGreen, font=\scriptsize\bfseries] at (\rr+0.46, 2.45) {0};
+  }
+
+  \foreach \rr in {1,2} {
+    \filldraw[fill=hkBlue!16, draw=hkBlue!55, line width=0.5pt] (\rr, 1.08) rectangle (\rr+0.92, 1.82);
+  }
+  \foreach \rr in {3,4} {
+    \filldraw[fill=hkGreenLight, draw=hkGreen, line width=0.75pt] (\rr, 1.08) rectangle (\rr+0.92, 1.82);
+    \node[hkGreen, font=\scriptsize\bfseries] at (\rr+0.46, 1.45) {0};
+  }
+
+  \foreach \rr in {1,2} {
+    \filldraw[fill=hkRedFill, draw=hkRed, line width=0.75pt] (\rr, 0.08) rectangle (\rr+0.92, 0.82);
+    \node[hkRed, font=\scriptsize\bfseries] at (\rr+0.46, 0.45) {0};
+  }
+
+  \node[draw=black!45, fill=white, rounded corners=2pt, inner sep=3.2pt,
+        anchor=south east, align=left, font=\fontsize{6.4}{7.5}\selectfont] at (11.92, 0.02) {%
+    \begin{tabular}{@{}cl@{}}
+      \tikz[baseline=-2.0pt]\filldraw[fill=hkBlue!16, draw=hkBlue!55, line width=0.5pt] (0,-2.2pt) rectangle (5.5pt,3.3pt);
+        & Surviving rationally independent phase \\
+      \tikz[baseline=-2.0pt]\filldraw[fill=hkGreenLight, draw=hkGreen, line width=0.7pt] (0,-2.2pt) rectangle (5.5pt,3.3pt);
+        & Canceled at stage $m$ (cf.~\eqref{eq:vdm-cancel}) \\
+      \tikz[baseline=-2.0pt]\filldraw[fill=hkRedFill, draw=hkRed, line width=0.7pt] (0,-2.2pt) rectangle (5.5pt,3.3pt);
+        & Canceled by $q$-step nilsequence $\ee(-Q(n))$ \\
+    \end{tabular}%
+  };
+\end{scope}
+
+\end{tikzpicture}
+
+\caption{Optimal Host--Kra orders and adaptive sharpness for a four-stage chain $(J_1, J_2, J_3, J_4) = (3, 2, 3, 2)$ in Theorem~\ref{thm:hk-orders}. \textbf{(a)}~Exact Host--Kra characteristic-factor orders $d_m = q + \sum_{r=m}^M J_r - \mathbf{1}_{\{m=1\}}$ for $q = 2$ (solid green) and $q = 0$ (dash-dot blue), showing the unique $-\mathbf{1}_{\{m=1\}}$ stage-1 drop and the sharpness barrier $d_m - 1$ (dashed red, shaded below). \textbf{(b)}~Degree-by-degree Vandermonde cancellation of the skew-shift polynomial phase in Theorem~\ref{thm:hk-bounded}: each stage annihilates $J_m$ consecutive degrees (or $J_1 - 1$ at stage~$1$), leaving a degree-$\le q$ phase canceled identically by a $q$-step nilsequence.}
+\label{fig:hk-staircase}
+\end{figure}
+
+\begin{theorem}[Optimal Host--Kra orders and simultaneous sharpness for bounded observables]\label{thm:hk-bounded}
+In Theorem~\ref{thm:hk-orders}, Part~(1) holds for all bounded observables on standard invertible systems (not necessarily ergodic), and Part~(2) holds at every prescribed collection of distinct nonzero speed tuples.
+\end{theorem}
+
+\begin{proof}
+\emph{One block with a prescribed past.}
+Write $(J, a_i, T, f_i)$ for the stage-$m$ data on a standard invertible system $(X, \mu, T)$ and $w_n$ for the preceding product on the fixed admissible past orbit (with $w_n \equiv 1$ at stage $m = 1$). Split both the past continuous test $w_n$ and each $f_i$ into real and imaginary parts (as conditional expectation onto $Z_k$ respects real and imaginary parts) and rescale all tests to modulus at most $1$. We prove that
+\[
+u_n(x) := w_n \prod_{i=1}^J f_i(T^{a_i n} x)
+\]
+annihilates every $s$-step nilsequence (meaning the corresponding Ces\`aro averages tend to $0$) on a single $\mu$-conull Borel set whenever some $f_j$ satisfies $\E_\mu(f_j \mid Z_{J+s}(T)) = 0$ at a later stage ($m \ge 2$, $s \ge 0$), or $\E_\mu(f_j \mid Z_{J+s-1}(T)) = 0$ at the first stage ($m = 1$, $s \ge 1$).
+
+At a later stage with $s = 0$, this is the vanishing conclusion of Theorem~\ref{thm:transfer}. Assume now $s \ge 1$ and put $l := s + 1 \ge 2$. Run the empirical shift construction and~\eqref{eq:local-ul} of Lemma~\ref{lem:sim-nil} (which use only Theorem~\ref{thm:transfer} for existence of all shift correlations) to obtain the signed cube correlations $c_h(x)$ ($h = (h_1, \dots, h_l) \in \Z^l$). Set
+\[
+G_{i, h} := \prod_{\omega \in \{0, 1\}^l} f_i \circ T^{a_i \omega \cdot h}, \qquad
+W_{n, h} := \prod_{\omega \in \{0, 1\}^l} w_{n + \omega \cdot h}.
+\]
+We integrate the signed correlations $c_h(x)$ over $X$ before taking absolute values; by bounded convergence,
+\[
+\int_X c_h(x)\, d\mu(x) = \lim_{N \to \infty} \E_{n < N} W_{n, h} \int_X \prod_{i=1}^J \bigl(G_{i, h} \circ T^{a_i n}\bigr)\, d\mu.
+\]
+\begin{itemize}
+\item For a later block ($m \ge 2$), Cauchy--Schwarz in $n$ and Proposition~\ref{prop:l2-unif}(1) yield $|\int_X c_h\, d\mu| \le C_a \|G_{j, h}\|_{U^J(T)}$.
+\item For the first stage ($m = 1$) with $J \ge 2$, we have $W_{n, h} \equiv 1$. Choose $i_0 \in \{1, \dots, J\} \setminus \{j\}$ and shift by $T^{-a_{i_0} n}$:
+\[
+\int_X c_h(x)\, d\mu(x) = \lim_{N \to \infty} \int_X G_{i_0, h}\, \E_{n < N} \prod_{i \ne i_0} \bigl(G_{i, h} \circ T^{(a_i - a_{i_0})n}\bigr)\, d\mu.
+\]
+Cauchy--Schwarz and~\cite[Lemma~2.4]{ZK18} give $|\int_X c_h\, d\mu| \le C_a \|G_{j, h}\|_{U^{J-1}(T, c)}$, with $c := |a_j - a_{i_0}|$ if $J = 2$ and $c := |a_j - a_{i_1}|$ for any fixed $i_1 \notin \{j, i_0\}$ if $J \ge 3$ (independent of $h$).
+\end{itemize}
+
+Set $r := J, c := 1$ for $m \ge 2$ and $r := J - 1$ for $m = 1, J \ge 2$. In~\eqref{eq:local-ul}, we take successive Ces\`aro averages, exchange limits and integration by bounded convergence, apply H\"older's inequality with exponent $2^r$, enlarge each dilated range $a_j[0, H)$ to $[-|a_j| H, |a_j| H]$ as in Lemma~\ref{lem:sim-nil}, and apply~\eqref{eq:hk-seminorm} $l$ times with $c$ fixed. This gives
+\[
+0 \le \int_X \|u(x)\|_{\mathcal{I}, l}^{2^l}\, d\mu(x) \le C_{a, l} \|f_j\|_{U^{r+l}(T, c)}^{2^l} = 0.
+\]
+Vanishing follows from Lemma~\ref{lem:mod-seminorm} (since $r + l = J + s + 1 - \1_{\{m=1\}} \ge 2$) and~\eqref{eq:hk-char}, because $r + l - 1 = J + s - \1_{\{m=1\}}$. For a first block with $J = 1$, we have $\int_X c_h\, d\mu = \int_X G_{1, h}\, d\mu$. Put $H'_{h_2, \dots, h_l} := \prod_{\omega \in \{0, 1\}^{l-1}} f_1 \circ T^{a_1 \omega \cdot (h_2, \dots, h_l)}$. Averaging first in $h_1$ yields $\|\E_\mu(H'_{h_2, \dots, h_l} \mid \mathcal{I}(T^{a_1}))\|_2^2 = \|H'_{h_2, \dots, h_l}\|_{U^1(T, a_1)}^2$. We enlarge the remaining $l - 1$ ranges via~\eqref{eq:hk-seminorm} and apply Lemma~\ref{lem:mod-seminorm} ($l = s + 1 \ge 2$) to bound $\int_X \|u(x)\|_{\mathcal{I}, l}^{2^l}\, d\mu$ by $C_{a, l} \|f_1\|_{U^l(T, a_1)}^{2^l} = 0$. In every case $\|u(x)\|_{\mathcal{I}, s+1} = 0$ $\mu$-a.e., so~\cite[Corollary~2.14]{HK09} gives simultaneous annihilation of all $s$-step nilsequences on a Borel conull set.
+
+\emph{Propagation to later stages.}
+At stage $m \ge 2$, assume the preceding product $w_n$ annihilates every $s_{m-1}$-step nilsequence, where $s_{m-1} = J_m + s_m = d_m$. Expand each $f_{m, i}$ about $\tilde{f}_{m, i} := \E_{\mu_m}(f_{m, i} \mid Z_{s_{m-1}}(T_m))$. Any term containing a centered factor $f_{m, j} - \tilde{f}_{m, j}$ annihilates every $s_m$-step nilsequence $\mu_m$-a.e.\ by the one-block argument above. On the remaining term $\prod_{i=1}^{J_m} \tilde{f}_{m, i}$, we apply~\cite[Proposition~3.1]{CFH11} (using $T_m^{-1}$ for negative speeds) with summable Birkhoff errors as in Lemma~\ref{lem:sim-nil} to approximate each $\tilde{f}_{m, i}(T_m^{a_{m,i} n} x_m)$ by $s_{m-1}$-step nilsequences. The product of those approximants with any $s_m$-step nilsequence has step at most $\max(s_{m-1}, s_m) = s_{m-1}$, which $w_n$ annihilates. Thus the stage-$m$ product annihilates every $s_m$-step nilsequence $\mu_m$-a.e.
+
+Form a compact shift model at stage $m$ containing all current observables and a countable Borel separating family so that the coding is a mod-zero isomorphism. Intersect the stage-$m$ Borel conull closure set of Theorem~\ref{thm:closure} with the countable intersection of the one-block and propagation conull sets over all $s \ge \1_{\{m=1\}}$ and all current slots. This uses only the fixed past and current system, leaving future block counts and sizes unconstrained. Starting at any centered slot $(m, j)$ with $\E_{\mu_m}(f_{m, j} \mid Z_{d_m}(T_m)) = 0$ and propagating to stage $M$ proves Part~(1) for bounded observables. At $M = 2, q = 0$, the target $Z_K(S)$ claim extends to any invertible ergodic target (including non-standard ones): $Z_K(S)$ is the join of pullbacks of $Z_K$ on countably generated invariant factors (a directed family by~\cite[Proposition~4.6]{HK05}), and passing to the standard two-sided shift factor generated by $(g_1, \dots, g_K)$ preserves uniformity seminorms and orthogonality to $Z_K$.
+
+\emph{Simultaneous optimality at every stage (Proof of Theorem~\ref{thm:hk-orders}(2)).}
+Write $\ee(t) := \exp(2\pi i t)$ and consider the Haar-preserving invertible skew shift on $\T^d = (\R/\Z)^d$:
+\[
+R_{d, \alpha}(x_1, \dots, x_d) := (x_1 + \alpha,\; x_2 + x_1,\; \dots,\; x_d + x_{d-1}).
+\]
+A finite product $\prod_v R_{v, \beta_v}$ is ergodic whenever the indexed family $(1, (\beta_v)_v)$ is linearly independent over $\Q$ (excluding duplicates). Indeed, in the Fourier expansion of an invariant $L^2$ function, every frequency not supported on the first coordinates has an infinite orbit under the transpose linear part, so its coefficient vanishes by Parseval; every remaining nonconstant character has a nontrivial rotation eigenvalue. On any such ergodic product, every character whose highest occupied coordinate index across all blocks is $r \ge 1$ is orthogonal to $Z_{r-1}$ by~\eqref{eq:hk-char}. For $r = 1$ it has mean zero ($U^1 = 0$). For $r > 1$, its multiplicative difference at every nonzero lag $h$ is a unimodular scalar times a character of highest index $r - 1$, with new frequency at index $r - 1$ equal to $h$ times the original frequency at index $r$ in each attaining block, so~\eqref{eq:hk-seminorm} yields $U^r = 0$ by induction.
+
+With representatives in $[0, 1)$, the last coordinate of $R_{d, \alpha}^n x$ is represented modulo $1$ for every $n \in \Z$ by
+\[
+P_{d, x, \alpha}(n) := x_d + \sum_{r=1}^{d-1} \binom{n}{r} x_{d-r} + \alpha \binom{n}{d}.
+\]
+We use an elementary Vandermonde property: given $t \ge 1$ distinct nonzero integer speeds $b_1, \dots, b_t$, there exist nonzero integers $k_1, \dots, k_t \in \Z \setminus \{0\}$ such that $\sum_{i=1}^t k_i b_i^r = 0$ at any $t - 1$ prescribed consecutive positive orders, while the moments immediately above and below those orders are nonzero. For $t = 1$, there are $t - 1 = 0$ prescribed orders and $k_1 = 1$ gives $k_1 b_1^r = b_1^r \ne 0$ for all $r \ge 0$. For $t \ge 2$, deleting any column of the $(t - 1) \times t$ matrix of those $t - 1$ consecutive power rows leaves a nonzero $(t - 1) \times (t - 1)$ scaled Vandermonde determinant, so every maximal minor is nonzero; appending either neighboring power row gives an invertible $t \times t$ scaled Vandermonde matrix.
+
+At stage $1$, take $T_1 := R_{d_1, \alpha}$ on $\T^{d_1}$ with $\alpha \in \R \setminus \Q$ and $f_{1, j}(x) := \ee(k_j x_{d_1})$. Pick $k_1, \dots, k_{J_1} \in \Z \setminus \{0\}$ by the Vandermonde property to kill orders $s_1 + 1, \dots, d_1$ of $(a_{1, j})$, so the order-$s_1$ moment is nonzero and each $f_{1, j}$ is orthogonal to $Z_{d_1 - 1}(T_1)$. The stage-$1$ product has polynomial phase $\sum_{j=1}^{J_1} k_j P_{d_1, x, \alpha}(a_{1, j} n)$ of degree at most $s_1$, because
+\[
+[n^r]\sum_{j=1}^{J_1} k_j P_{d_1, x, \alpha}(a_{1, j} n) = \left(\sum_{j=1}^{J_1} k_j a_{1, j}^r\right) [n^r] P_{d_1, x, \alpha}(n).
+\]
+Set $E_1 := \{1 \le r \le s_1 : \sum_j k_j a_{1, j}^r \ne 0\}$, which contains $s_1$. For $\mu_1$-a.e.\ $x \in \T^{d_1}$, the indexed family $(1, (u_r(x))_{r \in E_1})$ of positive-degree coefficients is linearly independent over $\Q$, so $u_r(x) \ne 0$ for every $r \in E_1$ including $r = s_1$. Indeed, in any nontrivial rational relation among them, the smallest participating index $r < d_1$ brings in $x_{d_1 - r}$ with nonzero multiplier while higher orders do not involve $x_{d_1 - r}$, cutting out a proper affine hyperplane of measure $0$; a relation involving only $r = d_1$ is ruled out by $\alpha \notin \Q$.
+
+Inductively at stage $m \ge 2$, suppose the preceding product has polynomial phase of exact degree $d_m = s_{m-1}$ whose nonzero positive-degree coefficients form a rationally independent indexed family $(1, (u_r)_{r \in E_{m-1}})$ over $\Q$ with $d_m \in E_{m-1}$. Put $s := s_m$, $d := d_m$, and $b_i := a_{m, i}$ ($1 \le i \le J_m$, where $J_m = d - s$). For each $v \in E_{m-1} \cap \{s + 1, \dots, d\}$ (which contains $v = d$), take a torus $\T^v$ and apply the Vandermonde property to the first $v - s$ speeds $b_1, \dots, b_{v-s}$. This gives integers $l_{v, 1}, \dots, l_{v, J_m}$ supported on $1 \le i \le v - s$, with $l_{v, i} \ne 0$ for all $1 \le i \le v - s$, satisfying
+\begin{equation}\label{eq:vdm-cancel}
+B_{v, r} := \sum_{i=1}^{J_m} l_{v, i} b_i^r = 0 \quad (s < r < v), \qquad
+B_{v, v} := \sum_{i=1}^{J_m} l_{v, i} b_i^v \ne 0.
+\end{equation}
+Set $\beta_v := -v!\, u_v / B_{v, v}$ and define at stage $m$
+\[
+T_m := \prod_{v} R_{v, \beta_v}, \qquad f_{m, i}(y) := \ee\!\left(\sum_{v} l_{v, i} y_v^{(v)}\right) \qquad (1 \le i \le J_m).
+\]
+Then $T_m$ is ergodic by rational independence of $(1, (\beta_v)_v)$. Since $v = d$ enters with $l_{d, i} \ne 0$ for every $1 \le i \le J_m$, each $f_{m, i}$ has maximum coordinate index $d$ and is orthogonal to $Z_{d-1}(T_m)$. The contribution at degree $r$ from torus $v$ is $B_{v, r}[n^r] P_{v, y^{(v)}, \beta_v}(n)$, so every coefficient of degree $s < r \le d$ cancels identically for every $y$ (Figure~\ref{fig:hk-staircase}).
+
+If $s > 0$, then $B_{d, s} \ne 0$ by the lower neighboring Vandermonde row, so the residual degree-$s$ coefficient involves $y_{d-s}^{(d)}$ with nonzero multiplier and is almost surely nonzero. Set $E_m := \{1 \le r \le s : u_r \ne 0 \text{ or } \exists v \text{ with } B_{v, r} \ne 0\}$ (containing $s$ when $s > 0$). Rational independence of $1$ and the residual coefficients at all degrees in $E_m$ persists for $\mu_m$-a.e.\ $y$. In any nontrivial rational relation involving a degree $1 \le r \le s$ with some $B_{v, r} \ne 0$, the least such $r$ brings in the new independent coordinate $y_{v-r}^{(v)}$, which is absent from all higher degrees and from unchanged lower degrees; relations among unchanged coefficients are excluded by induction.
+
+After stage $M$, only a polynomial phase $Q(n)$ of degree at most $s_M = q$ remains, including its constant term. Its negative exponential $u_n := \ee(-Q(n))$ is a $q$-step nilsequence: for $q = 0$ it is a constant of modulus $1$, while for $q > 0$ expanding $-Q(n)$ in the binomial basis realizes it as $P_{q, z, \gamma}(n)$ for $R_{q, \gamma}$ on $\T^q$. Let $A$ be the unipotent linear part of $R_{q, \gamma}$ on $\R^q$. The semidirect product Lie group
+\[
+G := \R^q \rtimes_A \Z, \qquad (v, k)(w, m) := (v + A^k w,\, k + m),
+\]
+has lower central series $G_{j+1} \subseteq (A - I)^j \R^q \times \{0\}$ for $j \ge 1$, so $G_{q+1} = \{(0, 0)\}$ and its nilpotency step is at most $q$. On the compact nilmanifold quotient $G / (\Z^q \rtimes_A \Z) \cong \T^q$, left translation by $((\gamma, 0, \dots, 0), 1)$ acts as $R_{q, \gamma}$. The product with $u_n$ therefore equals $1$ for every $n \in \Z$. Since each $T_m$ is chosen only after $x_1, \dots, x_{m-1}$ are fixed and every stage condition holds on a conull set, any proposed family of nested conull sets admits these choices. Hence no order $d_m$ can be lowered.
+\end{proof}
+
+\subsection{Completion of Theorems~\ref{thm:two-sys} and~\ref{thm:iterated} in full generality}\label{subsec:general-reductions}
+
+We now deduce Theorems~\ref{thm:two-sys} and~\ref{thm:iterated} (and hence Corollary~\ref{cor:open-probs}) in complete generality from Theorem~\ref{thm:closure} via four direct reductions.
+
+\paragraph{Arbitrary integer speeds (repeated and zero speeds).}
+At each stage $m \in \{1, \dots, M\}$, given arbitrary integers $a_{m,1}, \dots, a_{m, J_m} \in \Z$ and observables $f_{m, j} \in L^{p_{m,j}}(\mu_m)$ satisfying~\eqref{eq:holder-chain}, group all factors sharing the same speed $a \in \Z$ into $F_{m, a} := \prod_{j : a_{m,j} = a} f_{m, j}$. By H\"older's inequality, $F_{m, a} \in L^{P_{m,a}}(\mu_m)$ with $1/P_{m,a} := \sum_{j : a_{m,j} = a} 1/p_{m,j} \le 1$. The speed-$0$ factor $F_{m, 0}(x_m)$ is finite $\mu_m$-a.e.\ and pulls outside the average over $n$, leaving pairwise distinct nonzero speeds with total reciprocal exponent sum still at most $1$. Any stage with empty remaining nonzero speed list contributes only the constant factor $F_{m,0}(x_m)$ and drops out of the induction. If every stage has empty nonzero speed list, the product is constant in $n$ and converges against every nilsequence $(u_n)$ directly by~\cite[Corollary~3.4]{HK09}. Thus we may assume every speed $a_{m,j}$ is nonzero and distinct within each stage $m$.
+
+\paragraph{Non-standard and non-invertible stages.}
+If stage $m$ is invertible on a non-standard space (with possibly negative speeds), we code a countable bounded family $\{h_{m, r}\}_{r \ge 1}$ directly into the compact metric two-sided shift $I_m^{\Z}$ (as in Theorem~\ref{thm:closure}). That reduces immediately to a standard invertible stage, and the Borel conull set pulls back to $\mathcal{B}_m$. Suppose now that at stage $m$, the map $T_m : X_m \to X_m$ is not assumed invertible and all speeds $a_{m, j} > 0$ are positive. Given a countable family $\{h_{m, r}\}_{r \ge 1}$ of bounded observables on $X_m$ (such as the bounded truncations below), pick everywhere-defined representatives on a $T_m$-invariant $\mu_m$-conull measurable set valued in the closed discs $D_{m, r} := \{z \in \C : |z| \le \|h_{m, r}\|_\infty\}$, and set $I_m := \prod_{r \ge 1} D_{m, r}$. Code the forward orbits into the compact metric one-sided shift $K_m^+ := I_m^{\N_0}$ with shift $S_m^+$ and pushforward measure $\nu_m^+$, and let $(K_m, \nu_m, S_m)$ be its stationary two-sided natural extension with forward projection $\pi_+ : K_m \to K_m^+$ obeying $\pi_+ \circ S_m = S_m^+ \circ \pi_+$ and $(\pi_+)_* \nu_m = \nu_m^+$.
+
+Given the fixed admissible past from stages $1, \dots, m - 1$, Theorem~\ref{thm:closure} gives a Borel set $\widehat{Y}_m \subset K_m$ with $\nu_m(\widehat{Y}_m) = 1$ on which the appended orbit is admissible. Fix a regular conditional probability kernel $\nu_m(\cdot \mid \pi_+ = y^+)$ on $K_m$, and define
+\[
+Y_m^+ := \bigl\{y^+ \in K_m^+ : \nu_m(\widehat{Y}_m \mid \pi_+ = y^+) = 1 \text{ and } \nu_m(\pi_+^{-1}(\{y^+\}) \mid \pi_+ = y^+) = 1\bigr\}.
+\]
+The integral of the indicator of the closed graph $\{(\widehat{y}, y^+) \in K_m \times K_m^+ : \pi_+(\widehat{y}) = y^+\}$ against the kernel is Borel, so $Y_m^+$ is Borel with $\nu_m^+(Y_m^+) = 1$. Every $y^+ \in Y_m^+$ admits at least one lift $\widehat{y} \in \widehat{Y}_m \cap \pi_+^{-1}(\{y^+\})$. We fix any such lift $\widehat{y}$ to continue the induction to stages $m + 1, \dots, M$; no measurable selection across different $y^+$ is needed, because $y^+$ is fixed before selecting stage $m + 1$. Since all speeds $a_{m,j} > 0$ are positive, every forward sample $h_{m, r}(T_m^{a_{m,j} n} x_m)$ depends only on $y^+ = \pi_+(\widehat{y})$, so all subsequent convergence statements are independent of the chosen lift. Pullback of $Y_m^+$ along $X_m \to K_m^+$ gives a measurable conull set $X_m' \in \mathcal{B}_m$ on the original probability space.
+
+\paragraph{Complete H\"older boundary $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, including $L^1$ endpoints and simultaneous nilsequences.}
+For each stage $m \in \{1, \dots, M\}$, each $1 \le j \le J_m$, and every integer $R \ge 1$, set
+\begin{equation}\label{eq:truncation}
+f_{m, j}^{(R)} := \begin{cases} f_{m, j} \1_{|f_{m, j}| \le R}, & p_{m, j} < \infty, \\ f_{m, j}, & p_{m, j} = \infty, \end{cases}
+\qquad
+r_{m, j}^{(R)} := f_{m, j} - f_{m, j}^{(R)}.
+\end{equation}
+Then $r_{m, j}^{(R)} = 0$ identically whenever $p_{m, j} = \infty$, while for $p_{m, j} < \infty$ we have $|r_{m, j}^{(R)}|^{p_{m,j}} \downarrow 0$ monotonically as $R \to \infty$ with $|r_{m, j}^{(R)}|^{p_{m,j}} \le |f_{m, j}|^{p_{m,j}} \in L^1(\mu_m)$. At each stage $m$, include the entire countable bounded family $\{f_{m, j}^{(R)} : 1 \le j \le J_m,\; R \ge 1\}$ in the compact shift coding of Theorem~\ref{thm:closure} (passing through the natural-extension descent above if $T_m$ is non-invertible) to obtain a measurable conull set $\widetilde{X}_m \in \mathcal{B}_m$ (chosen prior to stages $m + 1, \dots, M$) on which the appended orbit of all truncations is admissible. Intersect $\widetilde{X}_m$ with the measurable conull set $X_m^{\mathrm{Birk}} \in \mathcal{B}_m$ where:
+\begin{enumerate}
+\item for every $j$ with $p_{m, j} < \infty$ and every $R \ge 1$, Birkhoff's theorem for $T_m^{a_{m,j}}$ holds for $|f_{m,j}|^{p_{m,j}}$ and $|r_{m,j}^{(R)}|^{p_{m,j}}$, and
+\begin{equation}\label{eq:birk-tail}
+\lim_{R \to \infty} \E_{\mu_m}\bigl(|r_{m,j}^{(R)}|^{p_{m,j}} \mid \mathcal{I}(T_m^{a_{m,j}})\bigr)(x_m) = 0;
+\end{equation}
+\item for every $j$ with $p_{m, j} = \infty$, $|f_{m,j}(T_m^{a_{m,j} n} x_m)| \le \|f_{m,j}\|_\infty$ for every $n \ge 0$ (and all $n \in \Z$ if $T_m$ is invertible).
+\end{enumerate}
+Put $X_m' := \widetilde{X}_m \cap X_m^{\mathrm{Birk}} \in \mathcal{B}_m$; then $\mu_m(X_m') = 1$ and $X_m'$ depends only on stages $1, \dots, m$ and points $x_1, \dots, x_{m-1}$.
+
+Fix $x_1 \in X_1', \dots, x_M \in X_M'$ and any nilsequence $(u_n)_{n \in \Z}$ (such as $u_n \equiv 1$), with $U_\infty := \sup_n |u_n| < \infty$. For each $R \ge 1$, define
+\begin{align*}
+A_N(u; x_1, \dots, x_M) &:= \E_{n < N} u_n \prod_{m=1}^M \prod_{j=1}^{J_m} f_{m, j}\bigl(T_m^{a_{m,j} n} x_m\bigr), \\
+A_N^{(R)}(u; x_1, \dots, x_M) &:= \E_{n < N} u_n \prod_{m=1}^M \prod_{j=1}^{J_m} f_{m, j}^{(R)}\bigl(T_m^{a_{m,j} n} x_m\bigr).
+\end{align*}
+By Theorem~\ref{thm:closure} and the non-invertible descent above, $A_N^{(R)}(u; x_1, \dots, x_M)$ converges as $N \to \infty$ for every $R \ge 1$ and every nilsequence $(u_n)$. Using $|f_{m,j}^{(R)}| \le |f_{m,j}|$ and $r_{m,j}^{(R)} = 0$ when $p_{m,j} = \infty$, we telescope the product difference and apply H\"older's inequality for normalized counting measure on $\{0, \dots, N-1\}$ with exponents $\{(p_{m,j}), r_0\}$, where $1/r_0 := 1 - \sum_{m,j} 1/p_{m,j} \ge 0$. This includes $L^1$ endpoints where one $p_{m_0, j_0} = 1$ and all other exponents equal $\infty$:
+\begin{equation}\label{eq:holder-tele}
+\begin{aligned}
+&\bigl|A_N(u; x_1, \dots, x_M) - A_N^{(R)}(u; x_1, \dots, x_M)\bigr| \\
+&\qquad \le U_\infty \sum_{(m_0, j_0) : p_{m_0, j_0} < \infty} \left(\E_{n < N} \bigl|r_{m_0, j_0}^{(R)}(T_{m_0}^{a_{m_0, j_0} n} x_{m_0})\bigr|^{p_{m_0, j_0}}\right)^{1/p_{m_0, j_0}} M_{N, -(m_0, j_0)}.
+\end{aligned}
+\end{equation}
+Here $M_{N, -(m_0, j_0)}$ is the product of the remaining normalized $\ell^{p_{m,j}}$ norms over $\{0, \dots, N-1\}$, taking $\|f_{m,j}\|_\infty$ for $p_{m,j} = \infty$. Since $x_m \in X_m^{\mathrm{Birk}}$ for every $m$, each $M_{N, -(m_0, j_0)}$ converges as $N \to \infty$ to a finite limit $M_{\infty, -(m_0, j_0)}$ independent of $R$. Put $C(x_1, \dots, x_M) := \max_{(m_0, j_0) : p_{m_0, j_0} < \infty} M_{\infty, -(m_0, j_0)} < \infty$, or $0$ if all exponents are $\infty$. Since $A_N^{(R)}$ converges as $N \to \infty$,
+\begin{align*}
+&\limsup_{N_1, N_2 \to \infty} \bigl|A_{N_1}(u; x_1, \dots, x_M) - A_{N_2}(u; x_1, \dots, x_M)\bigr| \\
+&\qquad \le 2 U_\infty C(x_1, \dots, x_M) \sum_{(m_0, j_0) : p_{m_0, j_0} < \infty} \E_{\mu_{m_0}}\bigl(|r_{m_0, j_0}^{(R)}|^{p_{m_0, j_0}} \mid \mathcal{I}(T_{m_0}^{a_{m_0, j_0}})\bigr)(x_{m_0})^{1/p_{m_0, j_0}}.
+\end{align*}
+As $R \to \infty$,~\eqref{eq:birk-tail} shows that $A_N(u; x_1, \dots, x_M)$ is Cauchy and converges for every nilsequence $(u_n)$.
+
+\paragraph{Independence of target lengths $K$ and speeds $(b_1, \dots, b_K)$ in Theorem~\ref{thm:two-sys}.}
+In Theorem~\ref{thm:two-sys} ($M = 2$), the full-measure set $X_1' \in \mathcal{B}_1$ built by the truncation reduction above depends only on $(X_1, \mu_1, T_1)$, $(a_1, \dots, a_J)$, $(p_1, \dots, p_J)$, and $(f_1, \dots, f_J)$, with no dependence on $K$, $(b_1, \dots, b_K)$, $(Y, \nu, S)$, $(q_1, \dots, q_K)$, or $(g_1, \dots, g_K)$. One measurable full-measure set $X' = X_1' \in \mathcal{B}$ therefore works simultaneously for every target length $K \ge 1$, every integer speed tuple $(b_1, \dots, b_K)$, every target system $(Y, \mathcal{C}, \nu, S)$, and every H\"older-admissible tuple $(g_1, \dots, g_K)$.
+
+\subsection{Extension of the optimal Host--Kra orders to the complete H\"older range}\label{subsec:hk-holder}
+
+\begin{corollary}[Optimal Host--Kra characteristic factors on the full H\"older boundary]\label{cor:hk-holder}
+For standard invertible probability-preserving systems (not necessarily ergodic) and distinct nonzero integer speeds within each block, the optimal Host--Kra orders $d_m$ of Theorem~\ref{thm:hk-orders} remain valid throughout the complete joint H\"older range~\eqref{eq:holder-chain}, including the $L^1$ endpoints.
+\end{corollary}
+
+\begin{proof}
+In the stagewise compact shift coding of \S\ref{subsec:general-reductions} (including a countable Borel separating family so that each coding is a mod-zero isomorphism), adjoin for each stage-$m$ observable $f = f_{m, j} \in L^p(\mu_m)$ with $p < \infty$, every $R \ge 1$, and every integer $d \ge 1$ the bounded centered truncations
+\begin{equation}\label{eq:cent-trunc}
+f^{(R, d)} := f^{(R)} - \E_{\mu_m}\bigl(f^{(R)} \mid Z_d(T_m)\bigr).
+\end{equation}
+Intersect with the countable Borel conull sets from Theorem~\ref{thm:hk-bounded} for all current truncations, centered variants~\eqref{eq:cent-trunc}, and integers $s \ge \1_{\{m=1\}}$; this uses only the countably many earlier truncated tests on the fixed past orbit and no future data (for $p = \infty$, use $f$ itself).
+
+Suppose $\E_{\mu_m}(f \mid Z_d(T_m)) = 0$ at a distinguished slot $(m, j)$ with $d = d_m$. When $p < \infty$, we have $\E_{\mu_m}(f^{(R)} \mid Z_d(T_m)) = -\E_{\mu_m}(r^{(R)} \mid Z_d(T_m))$, so
+\begin{equation}\label{eq:cent-tail}
+\bigl|f - f^{(R, d)}\bigr| \le |r^{(R)}| + \E_{\mu_m}\bigl(|r^{(R)}| \mid Z_d(T_m)\bigr).
+\end{equation}
+The right-hand side of~\eqref{eq:cent-tail} decreases to $0$ $\mu_m$-a.e.\ as $R \to \infty$ and is dominated in $L^p(\mu_m)$ by $|f| + \E_{\mu_m}(|f| \mid Z_d(T_m)) \in L^p(\mu_m)$ via conditional Jensen's inequality. Adjoin to $X_m^{\mathrm{Birk}}$ both the $T_m^{a_{m,j}}$-invariant $\mu_m$-conull set on which~\eqref{eq:cent-tail} holds at every iterate $T_m^{a_{m,j} n} x_m$ ($n \ge 0$, all $R \ge 1$, and all $d \ge 1$ for which $\E_{\mu_m}(f \mid Z_d(T_m)) = 0$) and the Birkhoff and conditional dominated convergence conditions for the $p$-th powers of the right-hand side of~\eqref{eq:cent-tail} over all $R, d \ge 1$.
+
+In the telescoping bound~\eqref{eq:holder-tele}, use $f^{(R, d)}$ at the distinguished slot $(m, j)$ and ordinary truncations $f_{r, i}^{(R)}$ elsewhere. Replace all other entries while keeping $f$ fixed, and replace the distinguished slot last. Because $|f^{(R, d)}|$ never enters the remaining factors $M_{N, -(m_0, j_0)}$, inequality~\eqref{eq:holder-tele} holds with the distinguished remainder $|r^{(R)}|$ replaced by the right-hand side of~\eqref{eq:cent-tail}. By Theorem~\ref{thm:hk-bounded}, every bounded approximating average converges to $0$ against every $q$-step nilsequence $(u_n)$. We multiply the vanishing tail error by $\sup_n |u_n|$ and let $R \to \infty$ to obtain vanishing across the full H\"older range~\eqref{eq:holder-chain}, including $p = 1$.
+
+At $M = 2, q = 0$, take a non-standard invertible ergodic target $(Y, \nu, S)$ and $g_i \in L^{q_i}(\nu)$. Coding the countable family of truncations $\{g_i^{(R)}\}_{1 \le i \le K,\, R \ge 1}$ into a standard invertible ergodic two-sided shift factor $\mathcal{F}_0$ containing $g_1, \dots, g_K$ gives $Z_K(\mathcal{F}_0) \subseteq Z_K(S)$ and preserves $\E_\nu(g_j \mid Z_K(\mathcal{F}_0)) = 0$. The target $Z_K(S)$ claim therefore extends to the full H\"older range. The unimodular constructions of Theorem~\ref{thm:hk-bounded} already prove optimality throughout this range. This completes the proofs of Theorems~\ref{thm:two-sys}, \ref{thm:iterated}, and~\ref{thm:hk-orders} and Corollary~\ref{cor:open-probs}.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+Theorems~\ref{thm:two-sys}--\ref{thm:hk-orders} close the universal return times problem for arbitrary linear recurrence across finite chains within the complete H\"older duality range $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$. For chains of $M \ge 2$ systems, they also identify the exact sharp Host--Kra characteristic-factor orders
+\[
+d_m = q + \sum_{r=m}^M J_r - \1_{\{m=1\}}
+\]
+at every stage. Three natural frontiers remain open.
+
+First, our H\"older truncation in \S\ref{subsec:general-reductions} uses normalized counting-measure H\"older bounds and therefore stops at the duality boundary $\sum_{m,j} 1/p_{m,j} = 1$. Pushing universal multilinear return times into the break-of-duality range $\sum_{m,j} 1/p_{m,j} > 1$ (see~\cite[Footnote~1]{AFM25}) will require genuine multilinear maximal estimates beyond Birkhoff's theorem.
+
+Second, all progressions here are linear ($a_{m,j} n$) along a single transformation per stage and averaged along standard intervals $\{0, \dots, N-1\}$. Extending the weighted selected-law reduction of \S\ref{sec:distal-reduction} and the commuting-action direction change of \S\ref{subsec:closure-b} to polynomial iterates, commuting multi-transformation actions at a single stage, or general tempered F\o lner sequences on amenable and nilpotent groups~\cite{ZK13,ZK14} remains open. It also remains open whether the sharpness in Theorem~\ref{thm:hk-orders}(2) can be witnessed by non-adaptive target systems chosen independently of $x_1, \dots, x_{m-1}$.
+
+Third, our arguments rely on weak-$*$ compactness for selected laws and transfinite distal towers, so they give no quantitative control on oscillations or variational norms. Proving $r$-variational or jump-inequality bounds for multilinear universal return times even at $(J, K) = (1, 2)$ is a natural next step.
+
+\appendix
+\section{Self-contained distal towers and orthonormal fiber bases}\label{app:distal-towers}
+
+In this appendix we provide self-contained proofs of the three Furstenberg--Zimmer structural lemmas~\cite{Fur77,Zim76} used in \S\S\ref{sec:source-machinery}--\ref{sec:transfer-closure}.
+
+\begin{lemma}[Self-contained Furstenberg--Zimmer dichotomy]\label{lem:fz-dichotomy}
+Let $\pi : (Y, \mathcal{C}, \nu, S) \to (A, \mathcal{A}, \nu_A, S)$ be a factor map between ergodic invertible standard probability-preserving systems. If $Y \to A$ is not relatively weakly mixing, then $L^2(Y, \nu) \ominus L^2(A, \nu_A)$ contains a nonzero closed $S$-invariant $L^\infty(A)$-submodule of finite constant fiber rank $d \ge 1$. Consequently, every ergodic invertible standard system admits a maximal distal factor $D(Y, S)$ over which $Y \to D(Y, S)$ is relatively weakly mixing (compare~\cite{Fur77,Zim76}).
+\end{lemma}
+
+\begin{proof}
+Disintegrate $\nu = \int_A \nu_a\, d\nu_A(a)$ and form the relative square $\nu \otimes_A \nu = \int_A (\nu_a \otimes \nu_a)\, d\nu_A(a)$. Since $Y \to A$ is not relatively weakly mixing, choose an $(S \times S)$-invariant function $H_0 \in L^2(\nu \otimes_A \nu)$ not $A$-measurable, and put $H_1 := H_0 - \E(H_0 \mid A) \ne 0$. At least one of the two Hermitian kernels
+\[
+\frac{1}{2}\bigl(H_1(y, y') + \overline{H_1(y', y)}\bigr), \qquad \frac{1}{2i}\bigl(H_1(y, y') - \overline{H_1(y', y)}\bigr)
+\]
+is nonzero in $L^2(\nu \otimes_A \nu)$. Call it $H$; then $H$ is $(S \times S)$-invariant and satisfies $H(y', y) = \overline{H(y, y')}$.
+
+The marginal $u(y) := \int_Y H(y, y')\, d\nu_{\pi(y)}(y')$ is $S$-invariant on $Y$, hence constant $\nu$-a.e.\ by ergodicity. Since $\int u\, d\nu = \int H\, d(\nu \otimes_A \nu) = 0$, we have $u = 0$ $\nu$-a.e. In the same way, $\Phi(a) := \iint |H|^2\, d(\nu_a \otimes \nu_a)$ is $S$-invariant on $A$ and equals $c := \|H\|_{L^2(\nu \otimes_A \nu)}^2 > 0$ for $\nu_A$-a.e.\ $a$. For $\nu_A$-a.e.\ $a$, the self-adjoint Hilbert--Schmidt operator
+\[
+(K_a f)(y) := \int_Y H(y, y') f(y')\, d\nu_a(y')
+\]
+on $L^2(\nu_a)$ satisfies $U_a K_{Sa} U_a^{-1} = K_a$, where $U_a f = f \circ S$. By ergodicity of $A$, for every integer $m \ge 2$ the measurable $S$-invariant trace $\tr(K_a^m) = \int \cdots \int H(y_1, y_2)\cdots H(y_m, y_1)\, d\nu_a^{\otimes m}$ is constant $\nu_A$-a.e. By Weierstrass, these moments determine the finite discrete measure $\sum_j \lambda_j(a)^2 \delta_{\lambda_j(a)}$ on $[-\sqrt{c}, \sqrt{c}]$, so the nonzero eigenvalues and multiplicities of $K_a$ are constant $\nu_A$-a.e.
+
+Since $\tr(K_a^2) = c > 0$, $K_a$ has a nonzero real eigenvalue $\lambda$ of constant finite multiplicity $1 \le d \le c/\lambda^2$, isolated from the rest of the spectrum. Pick real polynomials $p_n(t)$ uniformly bounded on $[-\sqrt{c}, \sqrt{c}]$ converging pointwise to $\1_{\{\lambda\}}(t)$ on the spectrum of $K_a$. The spectral projections $P_{\lambda, a} := \lim_{n \to \infty} p_n(K_a)$ vary measurably in $a$. We apply $P_{\lambda, a}$ to a countable $L^2$-dense family $\{w_k\}_{k \ge 1} \subset L^2(Y, \nu)$ to get measurable elements of
+\[
+\mathcal{M} := \bigl\{f \in L^2(Y, \nu) : K_a f_a = \lambda f_a \text{ for } \nu_A\text{-a.e.\ } a\bigr\}
+\]
+spanning each fiber eigenspace $\mathcal{M}_a$. Thus $\mathcal{M}$ is a nonzero closed $S$-invariant $L^\infty(A)$-submodule of constant fiber rank $d \ge 1$, orthogonal to $L^2(A)$ since $K_a(1) = u = 0$.
+
+Now let $Y_\alpha$ be any factor of $Y$, and let $\mathcal{U}_\alpha$ be the union of all closed $S$-invariant finite-rank $L^\infty(Y_\alpha)$-submodules of $L^2(Y, \nu)$. By Lemma~\ref{lem:fiber-basis}(1)--(2) below (assuming neither compactness of $Y \to Y_\alpha$ nor $Z_\infty \subseteq Y_\alpha$), every element of $\mathcal{U}_\alpha$ is approximated in $L^2$ by bounded elements of $\mathcal{U}_\alpha$. Given two modules $\mathcal{M}, \mathcal{N}$ in $\mathcal{U}_\alpha$ with bounded fiberwise orthonormal bases $\{e_r\}$ and $\{e'_s\}$, the $L^2$-closed $L^\infty(Y_\alpha)$-modules spanned by $\{e_r e'_s\}$ and by $\{\overline{e_r}\}$ are again $S$-invariant of finite fiber rank. Hence $\mathcal{U}_\alpha \cap L^\infty(Y, \nu)$ is a unital $S$-invariant $^*$-subalgebra of $L^\infty(Y, \nu)$. Its $L^2$-closure equals $L^2(Y_{\alpha+1}, \nu)$ for a unique $S$-invariant factor $Y_{\alpha+1} \supseteq Y_\alpha$ with $Y_{\alpha+1} \to Y_\alpha$ compact. Taking joins at limit ordinals, separability of $L^2(Y, \nu)$ forces stabilization at a countable ordinal $\eta$, which gives a distal factor $D(Y, S) = Y_\eta$ with $Y \to Y_\eta$ relatively weakly mixing. By relative disjointness~\cite[(2.6)]{GHWXZ26} (or by relativizing its distal tower over $Y_\eta$), every distal factor $D'$ of $Y$ lies in $Y_\eta$, so $D(Y, S)$ is maximal.
+\end{proof}
+
+\begin{lemma}[Relativized distal tower over $Z_\infty$]\label{lem:rel-tower}
+Let $(Y, \mathcal{C}, \nu, S)$ be an ergodic invertible distal standard system and put $Z_\infty := Z_\infty(Y, S) \subseteq \mathcal{C}$. There exist a countable ordinal $\eta$ and an increasing tower of $S$-invariant factors $\{\widetilde{Y}_\alpha\}_{\alpha \le \eta}$ with $\widetilde{Y}_0 = Z_\infty$, $\widetilde{Y}_\eta = Y$, $\widetilde{Y}_{\alpha+1} \to \widetilde{Y}_\alpha$ compact for every $\alpha < \eta$, and $\widetilde{Y}_\lambda = \bigvee_{\alpha < \lambda} \widetilde{Y}_\alpha$ at every limit ordinal $\lambda \le \eta$.
+\end{lemma}
+
+\begin{proof}
+Start from a countable distal tower $\{Y_\alpha\}_{\alpha \le \eta}$ between the trivial factor $Y_0$ and $Y_\eta = Y$, and set $\widetilde{Y}_\alpha := Y_\alpha \vee Z_\infty$. Whenever $\mathcal{M} \subset L^2(Y_{\alpha+1})$ is a finite-rank $S$-invariant $L^\infty(Y_\alpha)$-module, the $L^2$-closure of $L^\infty(\widetilde{Y}_\alpha) \cdot \mathcal{M}$ is a finite-rank $S$-invariant $L^\infty(\widetilde{Y}_\alpha)$-module of no larger rank. Since products $f \cdot \varphi$ ($f \in L^\infty(Y_{\alpha+1})$, $\varphi \in L^\infty(Z_\infty)$) span a dense subspace of $L^2(\widetilde{Y}_{\alpha+1})$, every step $\widetilde{Y}_{\alpha+1} \to \widetilde{Y}_\alpha$ is compact.
+\end{proof}
+
+\begin{lemma}[Bounded orthonormal fiber bases and $Z_\infty$-orthogonality]\label{lem:fiber-basis}
+Let $\pi : (Y, \mathcal{C}, \nu, S) \to (A, \mathcal{A}, \nu_A, S)$ be a factor map of ergodic invertible standard systems.
+\begin{enumerate}
+\item Every closed $S$-invariant $L^\infty(A)$-submodule $\mathcal{M} \subset L^2(Y, \nu)$ of finite fiber rank has constant rank $d \ge 0$ and admits measurable functions $e_1, \dots, e_d \in \mathcal{M}$ satisfying $\E(e_r \overline{e_s} \mid A) = \delta_{r,s}$ $\nu_A$-a.e., $g = \sum_{r=1}^d \E(g \overline{e_r} \mid A) e_r$ for every $g \in \mathcal{M}$, and
+\begin{equation}\label{eq:unitary-norm}
+\sum_{r=1}^d |e_r(y)|^2 = d \qquad \text{for } \nu\text{-a.e.\ } y \in Y,
+\end{equation}
+so $\|e_r\|_\infty \le \sqrt{d}$.
+\item For every $g \in L^\infty(Y, \nu)$, its orthogonal projection $P_{\mathcal{M}} g = \sum_{r=1}^d \E(g \overline{e_r} \mid A) e_r$ satisfies $\|P_{\mathcal{M}} g\|_\infty \le \sqrt{d}\|g\|_\infty$.
+\item Assume in addition that $Y \to A$ is compact. Then bounded elements of finite-rank $S$-invariant $L^\infty(A)$-submodules are dense in $L^2(Y, \nu)$. If $Z_\infty(Y, S) \subseteq A$ and $g \in L^\infty(Y, \nu)$ satisfies $\E(g \mid Z_\infty) = 0$, then for every $\varepsilon > 0$ there exist a finite-rank $S$-invariant $L^\infty(A)$-submodule $\mathcal{N}$ and $\tilde{g} \in \mathcal{N} \cap L^\infty(Y, \nu)$ with $\|\tilde{g} - g\|_{L^2(\nu)} < \varepsilon$ and $\E(\tilde{g} \mid Z_\infty) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), pick a countable sequence $\{h_k\}_{k \ge 1} \subset \mathcal{M}$ dense in $\mathcal{M}$ in $L^2(Y, \nu)$ (or a finite generating set over $L^\infty(A)$ when one exists). By $S$-invariance and ergodicity of $A$, the fiber dimension $d(a) = \dim \overline{\spn}\{h_k\} \subset L^2(\nu_a)$ is a constant $d \ge 0$ $\nu_A$-a.e. If $d \ge 1$, enumerate all $d$-element index subsets $I_1, I_2, \dots$, form the conditional Gram matrix
+\[
+G^{(r)}(a) := \bigl(\E(h_p \overline{h_q} \mid A)(a)\bigr)_{p,q \in I_r}, \qquad \Delta_r(a) := \det G^{(r)}(a),
+\]
+and disjointify the covering sets $B_r = \{\Delta_r > 0\}$ via $A_r := B_r \setminus \bigcup_{s < r} B_s$. Algebraic Gram--Schmidt with respect to $\E(u\overline{v} \mid A)$ on each $A_r$ glues together measurable functions $e_1, \dots, e_d$ satisfying $\E(e_p \overline{e_q} \mid A) = \delta_{p,q}$ $\nu_A$-a.e. Finite sums over $r \le R$ on $\{\Delta_r \ge 1/M,\; \max_{p,q \in I_r} |G^{(r)}_{p,q}| \le M\}$ give bounded $L^\infty(A)$-combinations inside $\mathcal{M}$, and dominated convergence yields $e_p \in \mathcal{M}$. The expansion
+\[
+e_p \circ S = \sum_{q=1}^d u_{p,q}(\pi(y)) e_q(y)
+\]
+produces a $d \times d$ matrix $U(a)$ satisfying $U(a)U(a)^* = I_d$. Because $S$ is invertible and $U(a)$ is finite-dimensional, $U(a)$ is unitary, so $e_q \circ S^{-1} = \sum_{p=1}^d \overline{u_{p,q} \circ S^{-1}}\, e_p \in \mathcal{M}$ and $\mathcal{M}$ is $S^{-1}$-invariant. Thus $\Phi(y) := \sum_{p=1}^d |e_p(y)|^2$ is $S$-invariant, hence constant $\nu$-a.e.\ by ergodicity of $Y$, with value $\int \Phi\, d\nu = d$. This proves~\eqref{eq:unitary-norm}.
+
+For (2), conditional Bessel's inequality and Cauchy--Schwarz give
+\[
+|P_{\mathcal{M}} g(y)| \le \E(|g|^2 \mid A)^{1/2} \Phi(y)^{1/2} \le \sqrt{d}\, \|g\|_\infty.
+\]
+For (3), a finite sum of finite-rank invariant submodules lies inside a single closed finite-rank invariant submodule, establishing $L^2$-density. When $\E(g \mid Z_\infty) = 0$, choose $\mathcal{M}$ with $\|P_{\mathcal{M}} g - g\|_2 < \varepsilon$, set $\mathcal{N} := \overline{\mathcal{M} + L^2(A)\cdot 1}$, and put $\tilde{g} := P_{\mathcal{M}} g - \E(P_{\mathcal{M}} g \mid Z_\infty)$. Since $Z_\infty \subseteq A$, we have $\E(P_{\mathcal{M}} g \mid Z_\infty) \in L^\infty(A)\cdot 1 \subset \mathcal{N}$, so $\tilde{g} \in \mathcal{N} \cap L^\infty(Y, \nu)$, $\E(\tilde{g} \mid Z_\infty) = 0$, and $\|\tilde{g} - g\|_2 \le \|P_{\mathcal{M}} g - g\|_2 < \varepsilon$.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{GHWXZ26}
+\setlength{\itemsep}{1.2pt}
+
+\bibitem[AFM25]{AFM25}
+I.~Assani, J.~Folks, and R.~Moore,
+\emph{Higher order Wiener--Wintner systems: examples and applications},
+Acta Math.\ Hungar.\ \textbf{178} (2026), no.~1, 68--129; arXiv:2402.17094v3.
+
+\bibitem[Ass00]{Ass00}
+I.~Assani,
+\emph{Multiple return times theorems for weakly mixing systems},
+Ann.\ Inst.\ H.\ Poincar\'e Probab.\ Statist.\ \textbf{36} (2000), no.~2, 153--165.
+
+\bibitem[Bou88]{Bou88}
+J.~Bourgain,
+\emph{Return times of dynamical systems},
+IH\'ES preprint, 1988.
+
+\bibitem[Bou89]{Bou89}
+J.~Bourgain,
+\emph{Pointwise ergodic theorems for arithmetic sets} (with an appendix by J.~Bourgain, H.~Furstenberg, Y.~Katznelson, and D.~Ornstein),
+Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{69} (1989), 5--45.
+
+\bibitem[CFH11]{CFH11}
+Q.~Chu, N.~Frantzikinakis, and B.~Host,
+\emph{Ergodic averages of commuting transformations with distinct degree polynomial iterates},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{102} (2011), no.~5, 801--842; arXiv:0912.2641v4.
+
+\bibitem[Fol25]{Fol25}
+J.~Folks,
+\emph{More stability and convergence results for higher-order Wiener--Wintner systems},
+arXiv:2510.19082v1 (2025).
+
+\bibitem[FK26]{FK26}
+J.~Fornal and B.~Krause,
+\emph{Double recurrence and almost sure convergence: primes and weighted theory},
+arXiv:2603.22203v2 (2026).
+
+\bibitem[Fur77]{Fur77}
+H.~Furstenberg,
+\emph{Ergodic behavior of diagonal measures and a theorem of Szemer\'edi on arithmetic progressions},
+J.\ Analyse Math.\ \textbf{31} (1977), 204--256.
+
+\bibitem[GHWXZ26]{GHWXZ26}
+Z.~Guo, Z.~Hu, R.~Wan, R.~Xiao, and S.~Zhang,
+\emph{Pointwise convergence of linear multiple ergodic averages for one transformation},
+December~12, 2026, \url{https://shuhaozhangyichen.github.io/papers/linear-pointwise-averages.pdf} (preprint).
+
+\bibitem[HK05]{HK05}
+B.~Host and B.~Kra,
+\emph{Nonconventional ergodic averages and nilmanifolds},
+Ann.\ of Math.\ (2) \textbf{161} (2005), no.~1, 397--488.
+
+\bibitem[HK09]{HK09}
+B.~Host and B.~Kra,
+\emph{Uniformity seminorms on $\ell^\infty$ and applications},
+J.\ Anal.\ Math.\ \textbf{108} (2009), 219--276; arXiv:0711.3637v1.
+
+\bibitem[Hos91]{Hos91}
+B.~Host,
+\emph{Mixing of all orders and pairwise independent joinings of systems with singular spectrum},
+Israel J.\ Math.\ \textbf{76} (1991), no.~3, 289--298.
+
+\bibitem[Ope26]{Ope26}
+OpenAI,
+\emph{Pointwise Multiple Ergodic Averages for Mixing Transformations},
+October~4, 2026, \url{https://github.com/openai/math} (commit \texttt{0a7d702b}).
+
+\bibitem[Rud98]{Rud98}
+D.~J.~Rudolph,
+\emph{Fully generic sequences and a multiple-term return-times theorem},
+Invent.\ Math.\ \textbf{131} (1998), no.~1, 199--228.
+
+\bibitem[Zim76]{Zim76}
+R.~J.~Zimmer,
+\emph{Ergodic actions with generalized discrete spectrum},
+Illinois J.\ Math.\ \textbf{20} (1976), no.~4, 555--588.
+
+\bibitem[ZK13]{ZK13}
+P.~Zorin-Kranich,
+\emph{Cube spaces and the multiple term return times theorem},
+Ergodic Theory Dynam.\ Systems \textbf{34} (2014), no.~5, 1747--1760; arXiv:1210.5202v2.
+
+\bibitem[ZK14]{ZK14}
+P.~Zorin-Kranich,
+\emph{Return times theorem for amenable groups},
+Israel J.\ Math.\ \textbf{204} (2014), 85--96; arXiv:1301.1884v2.
+
+\bibitem[ZK15]{ZK15}
+P.~Zorin-Kranich,
+\emph{A uniform nilsequence Wiener--Wintner theorem for bilinear ergodic averages},
+arXiv:1504.04647v2 (2015).
+
+\bibitem[ZK18]{ZK18}
+P.~Zorin-Kranich,
+\emph{A double return times theorem},
+Israel J.\ Math.\ \textbf{229} (2019), 255--267; arXiv:1506.05748v2.
+
+\end{thebibliography}
+
+\end{document}
