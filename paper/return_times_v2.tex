@@ -4,6 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,array}
 \usepackage[margin=1in]{geometry}
+\usepackage{enumitem}
 \usepackage{tikz}
 \usetikzlibrary{patterns,arrows.meta,shapes.geometric,calc}
 \usepackage[hypertexnames=false,colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
@@ -60,14 +61,20 @@
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25349647}{December 17, 2026}\footnotemark[1]
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-We prove the general multilinear and iterated universal return times theorem across arbitrary finite chains of probability-preserving systems, arbitrary finite lengths, and arbitrary integer speeds. The result holds throughout the complete H\"older duality range $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, covering $L^1$ endpoints, non-ergodic and non-standard spaces, and convergence against every nilsequence. A single full-measure source set, chosen before any target system, length, speed tuple, or observable is selected, yields almost-everywhere convergence for all targets at once. This unconditionally settles the multiple-recurrence return times question of Assani, Folks, and Moore (2026) without Wiener--Wintner decay assumptions, as well as Problem~6 of Fornal and Krause (2026). For chains of $M \ge 2$ standard invertible systems with pairwise distinct nonzero speeds in each stage and $q$-step nilsequence weights, we also determine the exact optimal universal Host--Kra orders $d_m = q + \sum_{r=m}^M J_r - \mathbf{1}_{\{m=1\}}$ across the full H\"older range. Adaptive triangular toral skew-shifts show that these orders are sharp at every stage. To the extent permitted by Lean 4 (Mathlib), these results are formalized in Lean.\footnotemark
+We prove the general multilinear and iterated universal return times theorem across arbitrary finite chains of probability-preserving systems, arbitrary finite lengths, and arbitrary integer speeds. The result holds throughout the complete H\"older duality range $\sum_{m=1}^M \sum_{j=1}^{J_m} 1/p_{m,j} \le 1$, covering $L^1$ endpoints, non-ergodic and non-standard spaces, and convergence against every nilsequence. A single full-measure source set, chosen before any target system, length, speed tuple, or observable is selected, yields almost-everywhere convergence for all targets at once. This unconditionally settles the multiple-recurrence return times question of Assani, Folks, and Moore (2026) without Wiener--Wintner decay assumptions, as well as Problem~6 of Fornal and Krause (2026). For chains of $M \ge 2$ standard invertible systems with pairwise distinct nonzero speeds in each stage and $q$-step nilsequence weights, we also determine the exact optimal universal Host--Kra orders $d_m = q + \sum_{r=m}^M J_r - \mathbf{1}_{\{m=1\}}$ across the full H\"older range. Adaptive triangular toral skew-shifts show that these orders are sharp at every stage.\footnotemark[2]
 \end{abstract}
-\footnotetext{Lean's library (Mathlib) has no Host--Kra factors, nilsequences or Furstenberg--Zimmer theory, so Theorems 1.1, 1.2 and 1.3(1) and Corollary 1.4 are not formalized. Parts of the sharpness construction in Theorem 1.3(2) were verified in Lean 4 and checked with lake comparator using nanoda 0.4.32: the skew shifts and their iterates, the Vandermonde property, the stage-by-stage cancellation and the identity $u_n \prod_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1$ in the nested order, the almost-everywhere rational independence of the coefficients and rotations, the ergodicity of the systems, the vanishing of the uniformity seminorms of order $d_m$ of the observables, and, for $q \ge 1$, the nilpotency of the group $\mathbb{R}^q \rtimes_A \mathbb{Z}$ behind $u_n$. The passage from these seminorms to orthogonality to $Z_{d_m-1}$ and the nilmanifold realization of $u_n$ are not formalized. Also verified: the orders $d_m$, the bounds (6.5) and (6.7), and the final convergence step of Section 6.2. Lean source: \url{https://github.com/david44hello/paper_return-times/tree/v1/lean}}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_return-times/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 22:04 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25349647}{doi:10.5281/zenodo.25349647} (latest \href{https://doi.org/10.5281/zenodo.25349646}{25349646}) $\cdot$ \href{https://github.com/david44hello/paper_return-times/tree/v1}{GitHub v1}
+\item \textbf{2026-12-26, 05:55 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25648075}{doi:10.5281/zenodo.25648075} $\cdot$ \href{https://github.com/david44hello/paper_return-times/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\fontsize{7.5}{9}\selectfont\raggedright\urlstyle{same}\mathchardef\UrlBigBreakPenalty=10000 Lean~4 source: \url{https://github.com/david44hello/paper_return-times/tree/main/lean}}
+\setcounter{footnote}{2}
 
 \section{Introduction and main results}\label{sec:intro}
 
@@ -1620,7 +1627,7 @@ For (3), a finite sum of finite-rank invariant submodules lies inside a single c
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{GHWXZ26}
 \setlength{\itemsep}{1.2pt}
