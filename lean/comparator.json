@@ -1,0 +1,19 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "ReturnTimesLean.theorem_1_1",
+    "ReturnTimesLean.theorem_1_2",
+    "ReturnTimesLean.theorem_1_3_part1",
+    "ReturnTimesLean.theorem_1_3_part1_nonstandard_target",
+    "ReturnTimesLean.theorem_1_3_part2",
+    "ReturnTimesLean.corollary_1_4_part1",
+    "ReturnTimesLean.corollary_1_4_part2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
