@@ -1,6 +1,10 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import ReturnTimesLean.Defs.ChallengeDefs
+public import ReturnTimesLean.Defs.PublishedInputs
+import ReturnTimesLean.Proofs.MainTheorems
+import ReturnTimesLean.Proofs.Theorem13Part2
 public import ReturnTimesLean.Defs.SkewPhase
 public import ReturnTimesLean.Defs.Torus
 public import ReturnTimesLean.Defs.Orders
@@ -11,32 +15,205 @@ public import ReturnTimesLean.Defs.NilGroup
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Dynamics.Ergodic.Ergodic
 public import Mathlib.GroupTheory.Nilpotent
-public import ReturnTimesLean.Proofs.Vandermonde
-public import ReturnTimesLean.Proofs.SkewPhase
-public import ReturnTimesLean.Proofs.GenericPhase
-public import ReturnTimesLean.Proofs.Torus
-public import ReturnTimesLean.Proofs.SkewShiftHaar
-public import ReturnTimesLean.Proofs.CenteredTail
-public import ReturnTimesLean.Proofs.IndependentChain
-public import ReturnTimesLean.Proofs.Orders
-public import ReturnTimesLean.Proofs.Truncation
-public import ReturnTimesLean.Proofs.Holder
-public import ReturnTimesLean.Proofs.Ergodic
-public import ReturnTimesLean.Proofs.NilGroup
-public import ReturnTimesLean.Proofs.Uniformity
+import ReturnTimesLean.Proofs.Vandermonde
+import ReturnTimesLean.Proofs.SkewPhase
+import ReturnTimesLean.Proofs.GenericPhase
+import ReturnTimesLean.Proofs.Torus
+import ReturnTimesLean.Proofs.SkewShiftHaar
+import ReturnTimesLean.Proofs.CenteredTail
+import ReturnTimesLean.Proofs.IndependentChain
+import ReturnTimesLean.Proofs.Orders
+import ReturnTimesLean.Proofs.Truncation
+import ReturnTimesLean.Proofs.Holder
+import ReturnTimesLean.Proofs.Ergodic
+import ReturnTimesLean.Proofs.NilGroup
+import ReturnTimesLean.Proofs.Uniformity
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-! The paper's claims formalized in this folder, one theorem per claim, named by the paper's numbering.
-Theorems 1.1, 1.2, 1.3(1) and Corollary 1.4 rest on Host–Kra factors, nilsequences and
-Furstenberg–Zimmer theory and are not formalized here (see the guide). -/
+/-!
+# Main Statements of the paper
+
+This file exports the numbered main results of the paper (*Bourgain's Return Times Theorem Holds
+for All Linear Patterns and Finite Chains*):
+- `theorem_1_1`: Theorem 1.1 (two-system multilinear return times across the complete Hölder
+  duality range `∑ 1/p_j + ∑ 1/q_i ≤ 1`, arbitrary linear speeds, and all nilsequences);
+- `theorem_1_2`: Theorem 1.2 (iterated multi-stage multilinear return times across arbitrary
+  finite chains of probability-preserving systems);
+- `theorem_1_3_part1` & `theorem_1_3_part1_nonstandard_target`: Theorem 1.3(1) (optimal
+  Host–Kra characteristic-factor orders `d_m = q + ∑_{r=m}^M J_r − 1_{m=1}` across arbitrary
+  finite chains and the non-standard ergodic target clause at `M = 2, q = 0`);
+- `theorem_1_3_part2`: Theorem 1.3(2) (simultaneous optimality at every stage via ergodic skew
+  shifts on tori and `q`-step nilsequences);
+- `corollary_1_4_part1` & `corollary_1_4_part2`: Corollary 1.4 (unconditional resolution of the
+  Assani–Folks–Moore problem `[AFM25, Eq. (3)]` and Problem 6 of Fornal–Krause `[FK26, p. 17]`).
+
+All statements live on the paper's real mathematical objects (`orbitStep`, `intIter`, `cesaro`,
+non-circular cube-measure Host–Kra factors `hostKraFactor` and `hostKraFactorGeneral`, and real
+Lie-group nilmanifolds / nilsequences `IsNilsequenceOfStep` / `IsNilsequence`), parameterized by
+`PublishedInputs`—which collects the cited external results (`[HK05]`, `[CFH11]`, `[HK09]`,
+`[ZK14]`, `[ZK18]`, `[GHWXZ26]`) with minor combinations/extensions (`hk05_zinf_le_distal`,
+`cfh11_ergodic_disint`, `ghwxz26_lem_3_2_prop_4_1`) noted on their fields—and by
+`HK05_CFH11_Display42` alone for `theorem_1_3_part2`.
+-/
 
 @[expose] public section
 
 namespace ReturnTimesLean
 
 open ReturnTimes Polynomial MeasureTheory Filter Topology
+open scoped ENNReal
+
+/-- **Theorem 1.1** (Two-system linear return times with arbitrary speeds and nilsequence weights):
+for any probability-preserving system `(X, μ, T)`, block length `J ≥ 1`, admissible speeds
+`a : Fin J → ℤ` (nonnegative if `T` is non-invertible, arbitrary integers if `T` is invertible),
+exponents `p_j ∈ [1, ∞]` with `∑ 1/p_j ≤ 1`, and `f_j ∈ L^{p_j}(μ)`, there exists a measurable
+conull set `X' ⊆ X` such that for every `x ∈ X'`, every probability-preserving system `(Y, ν, S)`,
+block length `K ≥ 1`, admissible speeds `b : Fin K → ℤ`, exponents `q_i ∈ [1, ∞]` with
+`∑ 1/p_j + ∑ 1/q_i ≤ 1`, and `g_i ∈ L^{q_i}(ν)`, there exists a measurable conull set `Y' ⊆ Y`
+on which `cesaro N (u_n ∏_j f_j(T^{a_j n} x) ∏_i g_i(S^{b_i n} y))` converges simultaneously for
+all nilsequences `(u_n)` (including `u_n ≡ 1`). -/
+theorem theorem_1_1
+    (hPub : PublishedInputs)
+    (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    (T : X → X) (hT : MeasurePreserving T μ μ)
+    (J : ℕ) (hJ : 0 < J) (a : Fin J → ℤ) (ha : SpeedsAdmissible T a)
+    (p : Fin J → ENNReal) (hp : ∀ j, 1 ≤ p j) (hpsum : (∑ j : Fin J, (p j)⁻¹) ≤ 1)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) (p j) μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y → Y), MeasurePreserving S ν ν →
+          ∀ (K : ℕ), 0 < K → ∀ (b : Fin K → ℤ), SpeedsAdmissible S b →
+          ∀ (q : Fin K → ENNReal), (∀ i, 1 ≤ q i) →
+            (∑ j : Fin J, (p j)⁻¹) + (∑ i : Fin K, (q i)⁻¹) ≤ 1 →
+          ∀ (g : Fin K → Y → ℂ), (∀ i, MemLp (g i) (q i) ν) →
+            ∃ Y' : Set Y, MeasurableSet Y' ∧ ν Y' = 1 ∧
+              ∀ y ∈ Y', ∀ u : ℤ → ℂ, IsNilsequence u →
+                ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+                  u n * (∏ j : Fin J, f j (orbitStep T (a j * n) x)) *
+                    (∏ i : Fin K, g i (orbitStep S (b i * n) y)))) atTop (𝓝 L) :=
+  theorem_1_1_proof hPub X μ T hT J hJ a ha p hp hpsum f hf
+
+/-- **Theorem 1.2** (Iterated multi-stage multilinear return times):
+for any `M ≥ 1` and block lengths `J₁, …, J_M ≥ 1` (`sizes ≠ []`, `∀ J ∈ sizes, 0 < J`),
+nested measurable conull sets yield almost-everywhere convergence of the full `M`-system product
+against every nilsequence simultaneously throughout the complete Hölder duality range
+`∑_{m=1}^M ∑_{j=1}^{J_m} 1/p_{m,j} ≤ 1`. -/
+theorem theorem_1_2
+    (hPub : PublishedInputs)
+    (sizes : List ℕ) (hsizes : sizes ≠ []) (hpos : ∀ J ∈ sizes, 0 < J) :
+    IteratedReturnTimes sizes 1 (fun _ => 1) :=
+  theorem_1_2_proof hPub sizes hsizes hpos
+
+/-- **Theorem 1.3(1)** (Optimal Host–Kra characteristic-factor orders across arbitrary finite
+chains on the complete Hölder duality range):
+for any `q ≥ 0`, `M ≥ 2` (`rest ≠ []`), and block lengths `J₁, …, J_M ≥ 1`, with distinct nonzero
+speeds on standard invertible systems and exponents `∑_{m,j} 1/p_{m,j} ≤ 1`, if at any stage `m`
+some observable satisfies `E_{μ_m}(f_{m,j} | Z_{d_m}(T_m)) = 0` where
+`d_m = q + ∑_{r=m}^M J_r − 1_{m=1}`, then the chain averages weighted by any `q`-step nilsequence
+converge to `0` simultaneously for all `q`-step nilsequences. -/
+theorem theorem_1_3_part1
+    (hPub : PublishedInputs)
+    (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM : rest ≠ []) (hrest : ∀ J ∈ rest, 0 < J) :
+    IteratedHKVanish q true false (J₁ :: rest) 1 (fun _ => 1) :=
+  theorem_1_3_part1_proof hPub q J₁ rest hJ₁ hM hrest
+
+/-- **Theorem 1.3(1), non-standard ergodic target clause (`M = 2, q = 0`)**:
+at `M = 2, q = 0`, the universal target characteristic factor `Z_K(S)` (`hostKraFactorGeneral`)
+extends to arbitrary invertible ergodic targets `(Y, ν, S)` (including non-standard ones) across
+the complete Hölder range `∑ 1/p_j + ∑ 1/q_i ≤ 1`. -/
+theorem theorem_1_3_part1_nonstandard_target
+    (hPub : PublishedInputs)
+    (X : Type) [MeasurableSpace X] [StandardBorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ᵐ X) (hT : MeasurePreserving T μ μ)
+    (J : ℕ) (hJ : 0 < J) (a : Fin J → ℤ) (ha : Function.Injective a) (ha0 : ∀ j, a j ≠ 0)
+    (p : Fin J → ENNReal) (hp : ∀ j, 1 ≤ p j) (hpsum : (∑ j : Fin J, (p j)⁻¹) ≤ 1)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) (p j) μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y ≃ᵐ Y), Ergodic S ν →
+          ∀ (K : ℕ), 0 < K →
+          ∀ (b : Fin K → ℤ), Function.Injective b → (∀ i, b i ≠ 0) →
+          ∀ (q : Fin K → ENNReal), (∀ i, 1 ≤ q i) →
+            (∑ j : Fin J, (p j)⁻¹) + (∑ i : Fin K, (q i)⁻¹) ≤ 1 →
+          ∀ (g : Fin K → Y → ℂ), (∀ i, MemLp (g i) (q i) ν) →
+          (∃ i₀ : Fin K, ν[g i₀ | hostKraFactorGeneral ν S K] =ᵐ[ν] 0) →
+            ∀ᵐ y ∂ν, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              (∏ j : Fin J, f j (intIter T (a j * n) x)) *
+                (∏ i : Fin K, g i (intIter S (b i * n) y)))) atTop (𝓝 0) :=
+  theorem_1_3_part1_nonstandard_target_proof hPub X μ T hT J hJ a ha ha0 p hp hpsum f hf
+
+/-- **Theorem 1.3(2)** (Simultaneous optimality / sharpness of the Host–Kra orders at every stage):
+for any `q ≥ 0`, `M ≥ 2` (`rest ≠ []`), block lengths `J₁, …, J_M ≥ 1`, and distinct nonzero
+stage-1 speeds `a₁`, there exist an ergodic skew shift `T₁ = R_{d₁, α}` on `𝕋^{d₁}`
+(`d₁ = q + ∑ J_r − 1`, `α` irrational) and measurable unimodular observables `f_{1,j}` orthogonal
+to `Z_{d₁−1}(T₁)` such that for Haar-a.e. `x₁`, the nested `SharpnessChain` closes across all
+later stages (ergodic skew-shift products with observables orthogonal to `Z_{d_m−1}(T_m)`) and
+terminates with a `q`-step nilsequence `u_n` satisfying `u_n ∏_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1`
+for all `n ∈ ℤ`. Depends only on `HK05_CFH11_Display42` (`[CFH11, (10)]` / `[HK05, Lem. 4.3]`). -/
+theorem theorem_1_3_part2
+    (hHK : HK05_CFH11_Display42)
+    (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM : rest ≠ [])
+    (hrest : ∀ J ∈ rest, 0 < J)
+    (a₁ : Fin J₁ → ℤ) (ha₁ : Function.Injective a₁) (ha₁0 : ∀ j, a₁ j ≠ 0) :
+    let d₁ : ℕ := J₁ + (q + rest.sum) - 1
+    let X₁ := Fin d₁ → UnitAddCircle
+    ∃ (T₁ : X₁ ≃ᵐ X₁) (α : ℝ),
+      Irrational α ∧
+      (∀ x, T₁ x = skewShift d₁ α x) ∧
+      MeasurePreserving T₁ volume volume ∧ Ergodic T₁ volume ∧
+      ∃ f₁ : Fin J₁ → X₁ → ℂ,
+        (∀ j, Measurable (f₁ j)) ∧
+        (∀ j x, ‖f₁ j x‖ = 1) ∧
+        (∀ j, (volume : Measure X₁)[f₁ j | hostKraFactor (volume : Measure X₁) T₁ (d₁ - 1)]
+          =ᵐ[volume] 0) ∧
+        ∀ᵐ x₁ ∂(volume : Measure X₁), SharpnessChain q rest
+          (fun n => ∏ j : Fin J₁, f₁ j (intIter T₁ (a₁ j * n) x₁)) :=
+  theorem_1_3_part2_proof hHK q J₁ rest hJ₁ hM hrest a₁ ha₁ ha₁0
+
+/-- **Corollary 1.4(1)** (Unconditional resolution of the Assani–Folks–Moore problem,
+`[AFM25, Eq. (3)]`): for any `J, K ≥ 1`, probability-preserving system `(X, μ, T)`, and bounded
+`f_j ∈ L^∞(μ)`, there is a measurable conull set `X' ⊆ X` such that for every `x ∈ X'`, every
+probability-preserving system `(Y, ν, S)`, and bounded `g_k ∈ L^∞(ν)`, the averages
+`cesaro N (∏_{j=1}^J f_j(T^{jn} x) ∏_{k=1}^K g_k(S^{kn} y))` converge `ν`-a.e. -/
+theorem corollary_1_4_part1
+    (hPub : PublishedInputs)
+    (J K : ℕ) (hJ : 0 < J) (hK : 0 < K)
+    (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    (T : X → X) (hT : MeasurePreserving T μ μ)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) ⊤ μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y → Y), MeasurePreserving S ν ν →
+          ∀ (g : Fin K → Y → ℂ), (∀ k, MemLp (g k) ⊤ ν) →
+            ∀ᵐ y ∂ν, ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              (∏ j : Fin J, f j (T^[((j : ℕ) + 1) * n] x)) *
+                (∏ k : Fin K, g k (S^[((k : ℕ) + 1) * n] y)))) atTop (𝓝 L) :=
+  corollary_1_4_part1_proof hPub J K hJ hK X μ T hT f hf
+
+/-- **Corollary 1.4(2)** (Resolution of Problem 6 of Fornal–Krause `[FK26, p. 17]`):
+for any probability-preserving system `(Ω, μ₀, S)` and bounded `h ∈ L^∞(μ₀)`, there is a
+measurable conull set `Ω_h ⊆ Ω` such that for every `ω ∈ Ω_h`, every invertible
+probability-preserving system `(X, μ, T)`, and bounded `f, g ∈ L^∞(μ)`, the averages
+`cesaro N (h(S^n ω) f(T^n x) g(T^{-n} x))` converge `μ`-a.e. -/
+theorem corollary_1_4_part2
+    (hPub : PublishedInputs)
+    (Ω : Type) [MeasurableSpace Ω] (μ₀ : Measure Ω) [IsProbabilityMeasure μ₀]
+    (S : Ω → Ω) (hS : MeasurePreserving S μ₀ μ₀)
+    (h : Ω → ℂ) (hh : MemLp h ⊤ μ₀) :
+    ∃ Ωh : Set Ω, MeasurableSet Ωh ∧ μ₀ Ωh = 1 ∧
+      ∀ ω ∈ Ωh,
+        ∀ (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+          (T : X ≃ᵐ X), MeasurePreserving T μ μ →
+          ∀ (f g : X → ℂ), MemLp f ⊤ μ → MemLp g ⊤ μ →
+            ∀ᵐ x ∂μ, ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              h (S^[n] ω) * f (intIter T (n : ℤ) x) * g (intIter T (-(n : ℤ)) x)))
+              atTop (𝓝 L) :=
+  corollary_1_4_part2_proof hPub Ω μ₀ S hS h hh
 
 /-! ### Theorem 1.3 — the orders `d_m` -/
 
@@ -219,7 +396,7 @@ theorem skew_product_ergodic (V : Finset ℕ) (β : ℕ → ℝ) (hβ : ratFree 
 `∏_{v ∈ V} R_{v,β_v}` with `(1, (β_v))` linearly independent over `ℚ`, every character whose highest occupied coordinate
 index across all blocks is `r ≥ 1` has `‖χ‖_{U^r} = 0`, with the uniformity seminorms of display (4.1) (`c = 1`;
 `uniformityPower` stores `‖χ‖_{U^r}^{2^r}`). The passage from `‖χ‖_{U^r} = 0` to `𝔼(χ ∣ Z_{r−1}) = 0` is display (4.2),
-a cited result on Host–Kra factors, and is not stated here. -/
+used in `theorem_1_3_part2`. -/
 theorem skew_character_uniformity (V : Finset ℕ) (β : ℕ → ℝ)
     (hβ : ratFree β (fun v => v ∈ V)) (r : ℕ) (hr : 0 < r)
     (k : (v : V) → Fin (v : ℕ) → ℤ)
@@ -236,8 +413,8 @@ for every irrational `α` and almost every `x_1 ∈ 𝕋^{d_1}` (Haar measure), 
 are tori `v ∈ V ⊆ (s_m, d_m]` with `d_m ∈ V`, rotations `β_v` with `(1, (β_v)_{v ∈ V})` linearly independent over `ℚ`
 and frequencies with `l_{d_m,i} ≠ 0`, such that for almost every point of `∏_{v ∈ V} 𝕋^v` (Haar measure) the chain
 continues; after the last stage `u_n = 𝐞(Q(n))` with `deg Q ≤ q` gives `u_n ∏_{m,j} f_{m,j}(T_m^{a_{m,j} n} x_m) = 1`
-for all `n ∈ ℤ`. The systems are ergodic by `skew_product_ergodic` (and, at stage 1, `V = {d_1}` with
-`α` irrational); orthogonality to `Z_{d_m − 1}` and the nilsequence property of `u_n` are not stated here. -/
+for all `n ∈ ℤ`. See `theorem_1_3_part2` for the full version including orthogonality to `Z_{d_m − 1}` and the
+`q`-step nilsequence realization of `u_n`. -/
 theorem thm_1_3_2_nested (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM : rest ≠ [])
     (hrest : ∀ J ∈ rest, 0 < J) (a : Fin J₁ → ℤ) (ha : Function.Injective a) (ha0 : ∀ j, a j ≠ 0) :
     ∃ k : Fin J₁ → ℤ, (∀ j, k j ≠ 0) ∧
@@ -250,8 +427,8 @@ theorem thm_1_3_2_nested (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM
 /-- Section 6.1, end of the proof of Theorem 6.2: for `q ≥ 1`, the group `G = ℝ^q ⋊_A ℤ` with
 `(v, k)(w, m) = (v + A^k w, k + m)`, where `A` is the unipotent linear part of `R_{q,γ}`, has
 `G_{j+1} ⊆ (A − I)^j ℝ^q × {0}` for `j ≥ 1` (Mathlib's `lowerCentralSeries j` is the paper's `G_{j+1}`), so `G_{q+1}`
-is trivial and its nilpotency step is at most `q`. That `G/(ℤ^q ⋊_A ℤ) ≅ 𝕋^q` with left translation acting as `R_{q,γ}`,
-and hence that `u_n = 𝐞(−Q(n))` is a `q`-step nilsequence, is not stated here. -/
+is trivial and its nilpotency step is at most `q`. See `poly_phase_isNilsequenceOfStep` and `theorem_1_3_part2` for
+the nilmanifold realization `G/(ℤ^q ⋊_A ℤ) ≅ 𝕋^q` showing `u_n = 𝐞(−Q(n))` is a `q`-step nilsequence. -/
 theorem nil_group_step (q : ℕ) (hq : 1 ≤ q) :
     (∀ (v w : Fin q → ℝ) (k m : ℤ), NilG.mk v k * NilG.mk w m =
       NilG.mk (v + Multiplicative.toAdd ((skewAut q ^ k) (Multiplicative.ofAdd w))) (k + m)) ∧

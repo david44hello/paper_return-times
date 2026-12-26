@@ -2,6 +2,27 @@
 module
 import ReturnTimesLean
 
+#check @ReturnTimesLean.theorem_1_1
+#print axioms ReturnTimesLean.theorem_1_1
+
+#check @ReturnTimesLean.theorem_1_2
+#print axioms ReturnTimesLean.theorem_1_2
+
+#check @ReturnTimesLean.theorem_1_3_part1
+#print axioms ReturnTimesLean.theorem_1_3_part1
+
+#check @ReturnTimesLean.theorem_1_3_part1_nonstandard_target
+#print axioms ReturnTimesLean.theorem_1_3_part1_nonstandard_target
+
+#check @ReturnTimesLean.theorem_1_3_part2
+#print axioms ReturnTimesLean.theorem_1_3_part2
+
+#check @ReturnTimesLean.corollary_1_4_part1
+#print axioms ReturnTimesLean.corollary_1_4_part1
+
+#check @ReturnTimesLean.corollary_1_4_part2
+#print axioms ReturnTimesLean.corollary_1_4_part2
+
 #check @ReturnTimesLean.thm_1_3_2_nested
 #print axioms ReturnTimesLean.thm_1_3_2_nested
 

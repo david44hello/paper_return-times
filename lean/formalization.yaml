@@ -1,0 +1,246 @@
+version: v0.4
+project:
+  name: >-
+    Bourgain's Return Times Theorem Holds for All Linear Patterns and Finite Chains
+  description: >-
+    Seven compared Lean theorems formalizing Theorems 1.1, 1.2, 1.3(1) (standard and non-standard
+    target clauses), 1.3(2), and Corollary 1.4 on the paper's real mathematical objects (non-circular
+    cube-measure Host-Kra factors hostKraFactor and hostKraFactorGeneral, and real
+    finite-dimensional Lie-group nilmanifolds and nilsequences IsNilsequenceOfStep and
+    IsNilsequence). Theorems 1.1 and 1.2 hold for general probability-preserving systems on the
+    complete Holder duality range, with arbitrary integer speeds for invertible maps and nonnegative
+    integer speeds for maps not assumed invertible. Theorem 1.3 is for standard invertible systems
+    with pairwise distinct nonzero speeds in each stage, plus one non-standard ergodic target clause
+    at M = 2, q = 0. Corollary 1.4 is for bounded functions with speeds 1..J and 1..K, and for the
+    pair n, -n. All spaces are in Lean's universe Type. Zero custom Lean axioms are declared:
+    Theorem 1.3(2) takes only the single classical Host-Kra characterization HK05_CFH11_Display42,
+    while the other six compared theorems take the explicit typed Prop record PublishedInputs
+    collecting cited external results from five published papers (Host-Kra 2005, 2009;
+    Chu-Frantzikinakis-Host 2011; Zorin-Kranich 2014, 2019) and one December 2026 preprint
+    (Guo-Hu-Wan-Xiao-Zhang 2026), of which five fields combine or extend cited statements
+    as disclosed in README.md and fidelity.divergences below. The vanishing form of display (5.3)
+    is proved in Lean given PublishedInputs; all 22 auxiliary and sharpness declarations, the
+    nilmanifold realization, Proposition 4.4 for N-indexed increasing sequences, and the Appendix A
+    lemmas stated in Lean (distal factor with RWM extension, Lemma A.2 in the inductive form
+    IsDistalOver with compact extensions and limits of N-indexed increasing sequences rather than
+    an explicit ordinal-indexed tower, Lemma A.3(1) without e_r in M, and Lemma A.3(3) for bounded
+    g when Z_inf subseteq A) are proved unconditionally.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.DS]
+  msc2020: [37A05, 37A30, 37A15, 37A25]
+sources:
+- title: "Bourgain's Return Times Theorem Holds for All Linear Patterns and Finite Chains"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25349647
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25349647
+  relationship: formalizes
+  note: >-
+    Preprint, December 17, 2026 (version 1, doi:10.5281/zenodo.25349647; latest
+    doi:10.5281/zenodo.25349646). Given the cited external results, formalizes Theorems 1.1, 1.2,
+    1.3, and Corollary 1.4 and the numbered results of Sections 3-6 (Proposition 4.4 only for
+    sequences indexed by N; display (5.3) only in its vanishing form). The Appendix A lemmas, in
+    the form stated in Lean (including Lemma A.2 in the inductive form IsDistalOver, without an
+    explicit ordinal-indexed tower), are proved without external results.
+- title: "Nonconventional ergodic averages and nilmanifolds"
+  authors: [Bernard Host, Bryna Kra]
+  id: "10.4007/annals.2005.161.397"
+  type: paper
+  location: https://doi.org/10.4007/annals.2005.161.397
+  relationship: other
+  note: >-
+    Ann. of Math. (2) 161 (2005), no. 1, 397-488: Lemma 4.3, Proposition 4.6, Lemma 6.2,
+    Proposition 6.3, and Theorem 10.1, packaged as typed fields of HK05_CFH11_Display42 and
+    PublishedInputs.
+- title: "Uniformity seminorms on l^infinity and applications"
+  authors: [Bernard Host, Bryna Kra]
+  id: "10.1007/s11854-009-0024-1"
+  type: paper
+  location: https://doi.org/10.1007/s11854-009-0024-1
+  relationship: other
+  note: >-
+    J. Anal. Math. 108 (2009), 219-276 (arXiv:0711.3637v1): Definition 1.2, Definition 2.1,
+    Definition 2.3, Proposition 2.2, Corollary 2.14, and Corollary 3.4, packaged as typed fields
+    of PublishedInputs.
+- title: "Ergodic averages of commuting transformations with distinct degree polynomial iterates"
+  authors: [Qing Chu, Nikos Frantzikinakis, Bernard Host]
+  id: "10.1112/plms/pdq037"
+  type: paper
+  location: https://doi.org/10.1112/plms/pdq037
+  relationship: other
+  note: >-
+    Proc. Lond. Math. Soc. (3) 102 (2011), no. 5, 801-842 (arXiv:0912.2641v4): Section 2.2
+    displays (5)-(13), Proposition 3.1, and Corollary 3.7, packaged as typed fields of
+    HK05_CFH11_Display42 and PublishedInputs.
+- title: "Return times theorem for amenable groups"
+  authors: [Pavel Zorin-Kranich]
+  id: "10.1007/s11856-014-1112-1"
+  type: paper
+  location: https://doi.org/10.1007/s11856-014-1112-1
+  relationship: other
+  note: >-
+    Israel J. Math. 204 (2014), 85-96 (arXiv:1301.1884v2): Theorem 1.2 (BFKO orthogonality
+    criterion), packaged as PublishedInputs.zk14_bfko.
+- title: "A double return times theorem"
+  authors: [Pavel Zorin-Kranich]
+  id: "10.1007/s11856-018-1797-7"
+  type: paper
+  location: https://doi.org/10.1007/s11856-018-1797-7
+  relationship: other
+  note: >-
+    Israel J. Math. 229 (2019), 255-267 (arXiv:1506.05748v2): display (2.2), Lemma 2.4, and
+    Lemma 2.6, packaged as typed fields of PublishedInputs.
+- title: "Pointwise convergence of linear multiple ergodic averages for one transformation"
+  authors: [Zhuowen Guo, Zongrui Hu, Renhui Wan, Rongzhong Xiao, Shuhao Zhang]
+  id: "https://shuhaozhangyichen.github.io/papers/linear-pointwise-averages.pdf"
+  type: preprint
+  location: https://shuhaozhangyichen.github.io/papers/linear-pointwise-averages.pdf
+  relationship: other
+  note: >-
+    Preprint, December 12, 2026: Theorem 1.1, displays (2.4)-(2.7), Lemma 3.2, and
+    Proposition 4.1, packaged as typed fields of PublishedInputs.
+related_formalizations:
+- id: "https://github.com/lacey-gatech/CantorSzemeredi"
+  relationship: builds-on
+  note: >-
+    ReturnTimesLean/Infra/ErgodicDecomposition.lean adapts Proof/ErgodicDecomposition.lean
+    (Apache-2.0) for Lean v4.35.0 module format.
+- id: "https://github.com/StatLean/statlean.github.io"
+  relationship: builds-on
+  note: >-
+    ReturnTimesLean/Infra/Birkhoff.lean adapts StatLean/TimeSeries/ForMathlib/Ergodic/Birkhoff.lean
+    (Apache-2.0) for Lean v4.35.0 module format.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Bourgain's Return Times Theorem for All Linear Patterns, Finite Chains, and Optimal Host-Kra Orders (given cited external inputs)
+  abstract: >-
+    Machine-checked Lean 4 proofs of all seven main statements of Bourgain's Return Times Theorem
+    Holds for All Linear Patterns and Finite Chains: Theorem 1.1 (two-system multilinear universal
+    return times on the complete Holder duality range, with arbitrary integer speeds for invertible
+    maps and nonnegative integer speeds for non-invertible maps, against all nilsequences),
+    Theorem 1.2 (iterated multi-stage return times across arbitrary finite chains), Theorem 1.3(1)
+    (for standard chains with pairwise distinct nonzero speeds, vanishing on nested conull sets at
+    Host-Kra orders d_m = q + sum_{r=m}^M J_r - 1_{m=1} against every q-step nilsequence, plus the
+    non-standard ergodic target clause at M = 2, q = 0), Theorem 1.3(2) (for pairwise distinct
+    nonzero speeds, a stage-1 ergodic toral skew-shift and, for almost every point at each stage,
+    later ergodic standard systems with unimodular observables orthogonal to Z_{d_m - 1} and, for
+    almost every final point, one q-step nilsequence whose product is 1, showing order d_m - 1 is
+    not enough at any stage), and Corollary 1.4 (Assani-Folks-Moore and Fornal-Krause problems).
+    Theorem 1.3(2) takes only the single classical Host-Kra characterization HK05_CFH11_Display42;
+    the other six statements take the typed Prop record PublishedInputs collecting cited results
+    from five published papers and one preprint of December 2026, with zero custom Lean axioms. The
+    vanishing form of display (5.3) is proved in Lean given PublishedInputs; all 22 auxiliary and
+    sharpness declarations, the nilmanifold realization, Proposition 4.4 for N-indexed sequences,
+    and the Appendix A lemmas stated in Lean are proved unconditionally.
+status:
+  completeness: complete
+  scope: >-
+    All seven compared main statements are proved with zero custom Lean axioms (sorry_count: 0
+    refers to the verified solution library ReturnTimesLean; RegistryChallenge.lean intentionally
+    has 7 open proof bodies). Theorem 1.3(2) depends only on HK05_CFH11_Display42; the other six
+    compared statements depend on PublishedInputs (19 cited external results from five published
+    papers and one December 2026 preprint; five of these 19 fields combine or extend cited
+    statements: hk05_factor_functoriality, hk05_zinf_le_distal, cfh11_ergodic_disint,
+    cfh11_nil_approx, and ghwxz26_lem_3_2_prop_4_1). Section 2 (the paper's direct proof for one
+    ergodic system: Lemma 2.1, Proposition 2.2, Theorem 2.3, Proposition 2.4) is neither stated nor
+    assumed in Lean; the Lean proof starts from the empty orbit and applies Theorem 5.5, as the
+    paper allows. From Appendix A, not stated in Lean: maximality of D in Lemma A.1; the module
+    orthogonal to L^2(A) in Lemma A.1 (a private lemma gives a weaker form); an explicit
+    ordinal-indexed tower in Lemma A.2 (lem_A_2_rel_tower proves the inductive form IsDistalOver,
+    with compact extensions and limits of increasing sequences indexed by N); e_r in M in
+    Lemma A.3(1); the sqrt(d)*norm bound in Lemma A.3(2); and density in Lemma A.3(3) without
+    Z_inf subseteq A. Finite rank in IsFiniteRankModule means finitely many generators inside M.
+    Proposition 4.4 is proved for increasing sequences indexed by N (the step to a cofinal sequence
+    is not stated).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    All measure spaces live in Lean's universe Type, and zero-based Lean Fin indexing is used for
+    speed tuples and coordinates (Fin J, Fin K, Fin d). Non-invertible and invertible systems in
+    Theorems 1.1 and 1.2 are unified via orbitStep and SpeedsAdmissible (nonnegative integer speeds
+    when T is not assumed invertible, arbitrary integer speeds when T is invertible). Three compared
+    theorems are same or stronger in quantifier order: theorem_1_3_part1 (later speeds come after
+    earlier conull sets), theorem_1_3_part1_nonstandard_target (the source conull set is chosen
+    before K and the target speeds), and theorem_1_3_part2 (later-stage speeds may depend on
+    earlier systems and points; the explicit later-stage skew-shift products and the nilmanifold
+    (R^q rtimes_A Z)/(Z^q rtimes_A Z) are constructed inside the proof). theorem_1_3_part2 shows
+    that order d_m - 1 is not enough at any stage; monotonicity Z_k subseteq Z_{d_m - 1} for
+    k <= d_m - 1 is proved
+    in Lean as a private lemma (c5a_hostKra_mono), and the conclusion for smaller orders is not
+    stated as a separate theorem. All six theorems taking hPub are parameterized by PublishedInputs
+    (collecting cited external results from five published papers and one December 2026 preprint;
+    five of the 19 fields combine or extend cited statements: hk05_factor_functoriality,
+    hk05_zinf_le_distal, cfh11_ergodic_disint including l = 1 and c != 0, cfh11_nil_approx
+    including the bound 1 and extension from N to Z, and ghwxz26_lem_3_2_prop_4_1 taking Lemma 3.2
+    for every measure-preserving T_1 without ergodicity); Theorem 1.3(2) is parameterized by
+    HK05_CFH11_Display42 alone. Outside those five fields, in [GHWXZ26] Theorem 1.1 and (2.4)-(2.6)
+    require no ergodicity for ghwxz26_thm_1_1, ghwxz26_rwm_power, and ghwxz26_rwm_disjoint (the
+    paper also invokes ergodic decomposition in Lemma 3.4 although the cited convergence result
+    already applies), and for an ergodic system ghwxz26_cyclic_inv includes the bound (2.7) and the
+    eigenfunction basis from the decomposition immediately above it (the paper uses the basis in
+    Lemma 6.1; Lean uses only the bound).
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: ReturnTimesLean
+  statements:
+  - source: "Theorem 1.1 (two-system multilinear universal return times across the complete Holder duality range, arbitrary integer speeds for invertible maps and nonnegative integer speeds for non-invertible maps, non-ergodic/non-standard spaces, and all nilsequences; given PublishedInputs)."
+    lean: ReturnTimesLean.theorem_1_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2 (iterated multi-stage multilinear universal return times across arbitrary finite chains on the complete Holder duality range, arbitrary integer speeds for invertible maps and nonnegative integer speeds for non-invertible maps; given PublishedInputs)."
+    lean: ReturnTimesLean.theorem_1_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3(1) (for arbitrary finite chains of M >= 2 standard invertible systems with pairwise distinct nonzero speeds in each stage on the complete Holder range, orthogonality to Z_{d_m} with d_m = q + sum_{r=m}^M J_r - 1_{m=1} forces, for every point of nested conull sets, vanishing against every q-step nilsequence at once; given PublishedInputs)."
+    lean: ReturnTimesLean.theorem_1_3_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3(1), non-standard ergodic target clause at M = 2, q = 0 for a standard invertible source and ergodic invertible target with pairwise distinct nonzero speeds on both sides, using hostKraFactorGeneral (stronger: source conull set precedes K and target speeds; given PublishedInputs)."
+    lean: ReturnTimesLean.theorem_1_3_part1_nonstandard_target
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.3(2) (for pairwise distinct nonzero speeds, stage 1 is an ergodic toral skew-shift on T^{d_1} with observables orthogonal to Z_{d_1 - 1}; for almost every x_1 there is a stage-2 ergodic standard system with observables orthogonal to Z_{d_2 - 1}, and so on; for almost every x_M there is one q-step nilsequence u depending on x_1,...,x_M with product 1 for all n; stronger quantifier order; shows order d_m - 1 is not enough at any stage; given only HK05_CFH11_Display42)."
+    lean: ReturnTimesLean.theorem_1_3_part2
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1.4, part 1 (multiple-recurrence return times resolving Assani-Folks-Moore [AFM25, Eq. (3)] without Wiener-Wintner assumptions; given PublishedInputs)."
+    lean: ReturnTimesLean.corollary_1_4_part1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1.4, part 2 (return times for the symmetric pair {n, -n} resolving Problem 6 of Fornal-Krause [FK26, p. 17]; given PublishedInputs)."
+    lean: ReturnTimesLean.corollary_1_4_part2
+    module: RegistryChallenge
+    status: proved

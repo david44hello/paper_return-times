@@ -1,6 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import ReturnTimesLean.Defs.PublishedInputs
 public import ReturnTimesLean.Defs.SkewPhase
 public import ReturnTimesLean.Defs.Torus
 public import ReturnTimesLean.Defs.Orders
@@ -15,15 +16,125 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
-/-! The paper's claims formalized in this folder, one theorem per claim, named by the paper's numbering.
-Theorems 1.1, 1.2, 1.3(1) and Corollary 1.4 rest on Host–Kra factors, nilsequences and
-Furstenberg–Zimmer theory and are not formalized here (see the guide). -/
+/-! The paper's claims formalized in this folder, one theorem per claim, named by the paper's
+numbering (all seven main theorems of Theorems 1.1–1.3 and Corollary 1.4, together with the
+22 unconditional auxiliary and sharpness statements). -/
 
 @[expose] public section
 
 namespace ReturnTimesLean
 
 open ReturnTimes Polynomial MeasureTheory Filter Topology
+open scoped ENNReal
+
+/-! ### Main results (Theorems 1.1–1.3 and Corollary 1.4) -/
+
+theorem theorem_1_1
+    (hPub : PublishedInputs)
+    (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    (T : X → X) (hT : MeasurePreserving T μ μ)
+    (J : ℕ) (hJ : 0 < J) (a : Fin J → ℤ) (ha : SpeedsAdmissible T a)
+    (p : Fin J → ENNReal) (hp : ∀ j, 1 ≤ p j) (hpsum : (∑ j : Fin J, (p j)⁻¹) ≤ 1)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) (p j) μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y → Y), MeasurePreserving S ν ν →
+          ∀ (K : ℕ), 0 < K → ∀ (b : Fin K → ℤ), SpeedsAdmissible S b →
+          ∀ (q : Fin K → ENNReal), (∀ i, 1 ≤ q i) →
+            (∑ j : Fin J, (p j)⁻¹) + (∑ i : Fin K, (q i)⁻¹) ≤ 1 →
+          ∀ (g : Fin K → Y → ℂ), (∀ i, MemLp (g i) (q i) ν) →
+            ∃ Y' : Set Y, MeasurableSet Y' ∧ ν Y' = 1 ∧
+              ∀ y ∈ Y', ∀ u : ℤ → ℂ, IsNilsequence u →
+                ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+                  u n * (∏ j : Fin J, f j (orbitStep T (a j * n) x)) *
+                    (∏ i : Fin K, g i (orbitStep S (b i * n) y)))) atTop (𝓝 L) := by
+  sorry
+
+theorem theorem_1_2
+    (hPub : PublishedInputs)
+    (sizes : List ℕ) (hsizes : sizes ≠ []) (hpos : ∀ J ∈ sizes, 0 < J) :
+    IteratedReturnTimes sizes 1 (fun _ => 1) := by
+  sorry
+
+theorem theorem_1_3_part1
+    (hPub : PublishedInputs)
+    (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM : rest ≠ []) (hrest : ∀ J ∈ rest, 0 < J) :
+    IteratedHKVanish q true false (J₁ :: rest) 1 (fun _ => 1) := by
+  sorry
+
+theorem theorem_1_3_part1_nonstandard_target
+    (hPub : PublishedInputs)
+    (X : Type) [MeasurableSpace X] [StandardBorelSpace X]
+    (μ : Measure X) [IsProbabilityMeasure μ] (T : X ≃ᵐ X) (hT : MeasurePreserving T μ μ)
+    (J : ℕ) (hJ : 0 < J) (a : Fin J → ℤ) (ha : Function.Injective a) (ha0 : ∀ j, a j ≠ 0)
+    (p : Fin J → ENNReal) (hp : ∀ j, 1 ≤ p j) (hpsum : (∑ j : Fin J, (p j)⁻¹) ≤ 1)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) (p j) μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y ≃ᵐ Y), Ergodic S ν →
+          ∀ (K : ℕ), 0 < K →
+          ∀ (b : Fin K → ℤ), Function.Injective b → (∀ i, b i ≠ 0) →
+          ∀ (q : Fin K → ENNReal), (∀ i, 1 ≤ q i) →
+            (∑ j : Fin J, (p j)⁻¹) + (∑ i : Fin K, (q i)⁻¹) ≤ 1 →
+          ∀ (g : Fin K → Y → ℂ), (∀ i, MemLp (g i) (q i) ν) →
+          (∃ i₀ : Fin K, ν[g i₀ | hostKraFactorGeneral ν S K] =ᵐ[ν] 0) →
+            ∀ᵐ y ∂ν, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              (∏ j : Fin J, f j (intIter T (a j * n) x)) *
+                (∏ i : Fin K, g i (intIter S (b i * n) y)))) atTop (𝓝 0) := by
+  sorry
+
+theorem theorem_1_3_part2
+    (hHK : HK05_CFH11_Display42)
+    (q J₁ : ℕ) (rest : List ℕ) (hJ₁ : 0 < J₁) (hM : rest ≠ [])
+    (hrest : ∀ J ∈ rest, 0 < J)
+    (a₁ : Fin J₁ → ℤ) (ha₁ : Function.Injective a₁) (ha₁0 : ∀ j, a₁ j ≠ 0) :
+    let d₁ : ℕ := J₁ + (q + rest.sum) - 1
+    let X₁ := Fin d₁ → UnitAddCircle
+    ∃ (T₁ : X₁ ≃ᵐ X₁) (α : ℝ),
+      Irrational α ∧
+      (∀ x, T₁ x = skewShift d₁ α x) ∧
+      MeasurePreserving T₁ volume volume ∧ Ergodic T₁ volume ∧
+      ∃ f₁ : Fin J₁ → X₁ → ℂ,
+        (∀ j, Measurable (f₁ j)) ∧
+        (∀ j x, ‖f₁ j x‖ = 1) ∧
+        (∀ j, (volume : Measure X₁)[f₁ j | hostKraFactor (volume : Measure X₁) T₁ (d₁ - 1)]
+          =ᵐ[volume] 0) ∧
+        ∀ᵐ x₁ ∂(volume : Measure X₁), SharpnessChain q rest
+          (fun n => ∏ j : Fin J₁, f₁ j (intIter T₁ (a₁ j * n) x₁)) := by
+  sorry
+
+theorem corollary_1_4_part1
+    (hPub : PublishedInputs)
+    (J K : ℕ) (hJ : 0 < J) (hK : 0 < K)
+    (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+    (T : X → X) (hT : MeasurePreserving T μ μ)
+    (f : Fin J → X → ℂ) (hf : ∀ j, MemLp (f j) ⊤ μ) :
+    ∃ X' : Set X, MeasurableSet X' ∧ μ X' = 1 ∧
+      ∀ x ∈ X',
+        ∀ (Y : Type) [MeasurableSpace Y] (ν : Measure Y) [IsProbabilityMeasure ν]
+          (S : Y → Y), MeasurePreserving S ν ν →
+          ∀ (g : Fin K → Y → ℂ), (∀ k, MemLp (g k) ⊤ ν) →
+            ∀ᵐ y ∂ν, ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              (∏ j : Fin J, f j (T^[((j : ℕ) + 1) * n] x)) *
+                (∏ k : Fin K, g k (S^[((k : ℕ) + 1) * n] y)))) atTop (𝓝 L) := by
+  sorry
+
+theorem corollary_1_4_part2
+    (hPub : PublishedInputs)
+    (Ω : Type) [MeasurableSpace Ω] (μ₀ : Measure Ω) [IsProbabilityMeasure μ₀]
+    (S : Ω → Ω) (hS : MeasurePreserving S μ₀ μ₀)
+    (h : Ω → ℂ) (hh : MemLp h ⊤ μ₀) :
+    ∃ Ωh : Set Ω, MeasurableSet Ωh ∧ μ₀ Ωh = 1 ∧
+      ∀ ω ∈ Ωh,
+        ∀ (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
+          (T : X ≃ᵐ X), MeasurePreserving T μ μ →
+          ∀ (f g : X → ℂ), MemLp f ⊤ μ → MemLp g ⊤ μ →
+            ∀ᵐ x ∂μ, ∃ L : ℂ, Tendsto (fun N => cesaro N (fun n : ℕ =>
+              h (S^[n] ω) * f (intIter T (n : ℤ) x) * g (intIter T (-(n : ℤ)) x)))
+              atTop (𝓝 L) := by
+  sorry
 
 /-! ### Theorem 1.3 — the orders `d_m` -/
 
