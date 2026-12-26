@@ -1,0 +1,3 @@
+Copyright (C) Dave Goel 2026--now.
+ReturnTimesLean/Infra/ErgodicDecomposition.lean adapts Proof/ErgodicDecomposition.lean from lacey-gatech/CantorSzemeredi (Apache-2.0).
+ReturnTimesLean/Infra/Birkhoff.lean adapts StatLean/TimeSeries/ForMathlib/Ergodic/Birkhoff.lean from StatLean (Apache-2.0).
