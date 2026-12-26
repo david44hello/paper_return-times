@@ -17,7 +17,7 @@ project:
     while the other six compared theorems take the explicit typed Prop record PublishedInputs
     collecting cited external results from five published papers (Host-Kra 2005, 2009;
     Chu-Frantzikinakis-Host 2011; Zorin-Kranich 2014, 2019) and one December 2026 preprint
-    (Guo-Hu-Wan-Xiao-Zhang 2026), of which five fields combine or extend cited statements
+    (Guo-Hu-Wan-Xiao-Zhang 2026), including six short applications from this paper in five fields
     as disclosed in README.md and fidelity.divergences below. The vanishing form of display (5.3)
     is proved in Lean given PublishedInputs; all 22 auxiliary and sharpness declarations, the
     nilmanifold realization, Proposition 4.4 for N-indexed increasing sequences, and the Appendix A
@@ -151,7 +151,7 @@ summary:
     not enough at any stage), and Corollary 1.4 (Assani-Folks-Moore and Fornal-Krause problems).
     Theorem 1.3(2) takes only the single classical Host-Kra characterization HK05_CFH11_Display42;
     the other six statements take the typed Prop record PublishedInputs collecting cited results
-    from five published papers and one preprint of December 2026, with zero custom Lean axioms. The
+    from five published papers and one preprint of December 2026, including six short applications by this paper, with zero custom Lean axioms. The
     vanishing form of display (5.3) is proved in Lean given PublishedInputs; all 22 auxiliary and
     sharpness declarations, the nilmanifold realization, Proposition 4.4 for N-indexed sequences,
     and the Appendix A lemmas stated in Lean are proved unconditionally.
@@ -161,10 +161,11 @@ status:
     All seven compared main statements are proved with zero custom Lean axioms (sorry_count: 0
     refers to the verified solution library ReturnTimesLean; RegistryChallenge.lean intentionally
     has 7 open proof bodies). Theorem 1.3(2) depends only on HK05_CFH11_Display42; the other six
-    compared statements depend on PublishedInputs (19 cited external results from five published
-    papers and one December 2026 preprint; five of these 19 fields combine or extend cited
-    statements: hk05_factor_functoriality, hk05_zinf_le_distal, cfh11_ergodic_disint,
-    cfh11_nil_approx, and ghwxz26_lem_3_2_prop_4_1). Section 2 (the paper's direct proof for one
+    compared statements depend on PublishedInputs. Its 19 hypotheses draw on five published papers
+    and one December 2026 preprint. Five fields include six short applications by this paper.
+    They concern factor functoriality, distal inclusion, order-one disintegration, bounded
+    approximation, two-sided extension, and measurable uniform row bounds with integrals tending
+    to zero. Section 2 (the paper's direct proof for one
     ergodic system: Lemma 2.1, Proposition 2.2, Theorem 2.3, Proposition 2.4) is neither stated nor
     assumed in Lean; the Lean proof starts from the empty orbit and applies Theorem 5.5, as the
     paper allows. From Appendix A, not stated in Lean: maximality of D in Lemma A.1; the module
@@ -199,10 +200,13 @@ fidelity:
     in Lean as a private lemma (c5a_hostKra_mono), and the conclusion for smaller orders is not
     stated as a separate theorem. All six theorems taking hPub are parameterized by PublishedInputs
     (collecting cited external results from five published papers and one December 2026 preprint;
-    five of the 19 fields combine or extend cited statements: hk05_factor_functoriality,
+    five of the 19 fields include six steps of the paper. They are hk05_factor_functoriality,
     hk05_zinf_le_distal, cfh11_ergodic_disint including l = 1 and c != 0, cfh11_nil_approx
-    including the bound 1 and extension from N to Z, and ghwxz26_lem_3_2_prop_4_1 taking Lemma 3.2
-    for every measure-preserving T_1 without ergodicity); Theorem 1.3(2) is parameterized by
+    including the unit bound and agreement at positive indices with a two-sided nilsequence,
+    and ghwxz26_lem_3_2_prop_4_1 taking Lemma 3.2 for every standard invertible measure-preserving
+    T_1 without ergodicity and assuming measurable uniform row bounds with vanishing integral).
+    The proof uses the compact quotient and the torus projection and translation identities.
+    It does not construct a homeomorphism to the torus. Theorem 1.3(2) is parameterized by
     HK05_CFH11_Display42 alone. Outside those five fields, in [GHWXZ26] Theorem 1.1 and (2.4)-(2.6)
     require no ergodicity for ghwxz26_thm_1_1, ghwxz26_rwm_power, and ghwxz26_rwm_disjoint (the
     paper also invokes ergodic decomposition in Lemma 3.4 although the cited convergence result
